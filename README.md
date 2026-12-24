@@ -47,7 +47,7 @@ dessous.
 ### Passer une photo en WebP
 
 <p align="center">
-  <img src="docs/screenshots/conversion.gif" width="880" alt="Dans le Finder, paysage.jpg est sélectionné ; la roue en Liquid Glass s’ouvre par-dessus le fond d’écran ; le curseur survole PNG, JPEG (grisé : c’est déjà le format de la photo) puis WebP, un clic, « Converti », et paysage.webp apparaît à côté de l’original">
+  <img src="docs/screenshots/conversion.gif" width="880" alt="Dans le Finder, paysage.jpg est sélectionné ; la roue en Liquid Glass s’ouvre sous le curseur, qui survole PNG, JPEG (grisé, « Déjà en JPEG » au centre) puis WebP : la part passe au cuivre et le centre dit « Convertir en WebP » ; un clic, « Converti », et paysage.webp apparaît à côté de l’original ; une bulle confirme : « Image convertie en WebP »">
 </p>
 
 La photo sélectionnée, <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>Espace</kbd> : la roue s'ouvre sous le
@@ -58,23 +58,23 @@ de la roue : glissez-le vers un message, un mail ou un envoi sur un site.
 ### L'alléger avant de l'envoyer
 
 <p align="center">
-  <img src="docs/screenshots/variantes.gif" width="880" alt="Le curseur reste sur WebP : un anneau se remplit autour de la part, puis la roue propose Max, Léger, 1920 et ½ ; un clic sur Léger, et paysage-compressee.webp apparaît">
+  <img src="docs/screenshots/variantes.gif" width="880" alt="Le curseur reste sur WebP : le bord de la part se remplit, puis la roue propose quatre variantes, une icône chacune : qualité max, plus léger, 1920 px et moitié de la taille ; un clic sur « WebP plus léger », et paysage-compressee.webp apparaît, confirmé par une bulle">
 </p>
 
-Restez une seconde sur WebP : l'anneau se remplit, puis la roue propose la qualité max, un
-fichier plus léger, 1920 px ou la moitié de la taille. « Léger » donne
+Restez une seconde sur WebP : le bord de la part se remplit, puis la roue propose la qualité
+max, un fichier plus léger, 1920 px ou la moitié de la taille. « WebP plus léger » donne
 `paysage-compressee.webp`, prêt à partir par mail.
 
 ### Une vidéo : la convertir, l'ouvrir, la partager
 
 <p align="center">
-  <img src="docs/screenshots/roues.gif" width="880" alt="Avec chat.mp4, la roue s’ouvre sur les vidéos (MP4 grisé) et propose d’extraire le son en MP3 ; des clics au centre passent aux apps, avec la pastille de Messages, au partage, puis aux actions de la vidéo, nommées le long du cercle ; un point allumé fait le tour du centre">
+  <img src="docs/screenshots/roues.gif" width="880" alt="Avec chat.mp4, la roue s’ouvre sur les vidéos (MP4 grisé) et propose d’extraire le son en MP3 ; des clics au centre passent aux apps, avec la pastille de Messages, au partage, puis aux actions de la vidéo ; autour du centre, un arc allumé dit quelle roue est affichée">
 </p>
 
 Avec une vidéo, la roue s'ouvre sur les formats vidéo. Un clic au centre, ou la molette, passe
 aux apps (avec leurs pastilles, comme dans le Dock), au partage, puis aux actions de la vidéo :
-alléger, tenir dans 10 ou 25 Mo, GIF, MP3, couper le son. Le point allumé qui fait le tour du
-centre dit sur quelle roue vous êtes.
+alléger, tenir dans 10 ou 25 Mo, GIF, MP3, couper le son. Le segment allumé autour du centre
+dit sur quelle roue vous êtes.
 
 ## Fonctionnalités
 
@@ -133,7 +133,7 @@ du curseur dit ce qui s'est passé, même si les notifications sont coupées.
 ### La roue Actions d'un fichier
 
 <p align="center">
-  <img src="docs/screenshots/roue-actions.jpg" width="340" alt="Roue Actions de chat.mp4 en Liquid Glass : alléger, 10 Mo, 25 Mo, GIF, MP3, muet, ZIP et renommer, chaque nom écrit le long du cercle">
+  <img src="docs/screenshots/roue-actions.jpg" width="340" alt="Roue Actions de chat.mp4 en Liquid Glass : alléger, 10 Mo, 25 Mo, GIF, MP3, muet, ZIP et renommer, une icône ou un poids par part ; alléger est survolé, en cuivre, et le centre dit « Compresser la vidéo »">
 </p>
 
 Avec un fichier secoué, glissé ou sélectionné, la roue Actions ne montre que ce qui a un sens
@@ -170,7 +170,7 @@ Chaque roue prend sa place parmi les autres, au clic sur le centre. Limitée à 
 ### Vidéos : changer de format, faire un GIF, garder le son
 
 <p align="center">
-  <img src="docs/screenshots/roue-videos.jpg" width="340" alt="Roue des vidéos en Liquid Glass sur chat.mp4 : MP4 grisé, WebM, MOV, MKV, GIF, et MP3 survolé, « Extraire le son en MP3 » au centre">
+  <img src="docs/screenshots/roue-videos.jpg" width="340" alt="Roue des vidéos en Liquid Glass sur chat.mp4 : MP4 grisé, WebM, MOV, MKV, GIF, et MP3 survolé, en cuivre, avec « Extraire le son en MP3 » au centre">
 </p>
 
 MP4, WebM, MOV, MKV, **GIF animé** et **MP3** (le son seul), grâce au FFmpeg embarqué. Une
@@ -179,7 +179,7 @@ notification annonce la fin de la conversion et propose d'afficher le fichier.
 ### Partager en un geste
 
 <p align="center">
-  <img src="docs/screenshots/roue-partage.jpg" width="340" alt="Roue de partage en Liquid Glass à huit parts : AirDrop, Messages, Signal, iCloud Drive, Mail, Blip, Partager… et Discord">
+  <img src="docs/screenshots/roue-partage.jpg" width="340" alt="Roue de partage en Liquid Glass, une icône par part : AirDrop, survolé, Messages, Signal, iCloud Drive, Mail, Blip, Partager… et Discord ; le centre dit « Envoyer par AirDrop »">
 </p>
 
 - **« Partager… »** ouvre le menu de partage de macOS, celui du bouton Partager du Finder :
@@ -193,7 +193,7 @@ notification annonce la fin de la conversion et propose d'afficher le fichier.
 ### Vos apps sous la main
 
 <p align="center">
-  <img src="docs/screenshots/roue-apps.jpg" width="340" alt="Roue des apps en Liquid Glass : Messages avec sa pastille de notifications, Claude, Brave, iTerm, PhpStorm, Parallels, Notes et YouTube">
+  <img src="docs/screenshots/roue-apps.jpg" width="340" alt="Roue des apps en Liquid Glass, une icône par part : Messages avec sa pastille de notifications, Claude, Brave, iTerm, PhpStorm, Parallels, Notes, survolée, et YouTube ; le centre dit « Ouvrir Notes »">
 </p>
 
 Jusqu'à dix apps, une par part, avec leurs **pastilles de notifications** comme dans le Dock
