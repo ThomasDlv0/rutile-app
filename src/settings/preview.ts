@@ -96,7 +96,7 @@ export const PREVIEW: SettingsView = {
   dockAccess: false,
   nativeGlass: true,
   platform,
-  version: "1.6.0",
+  version: "1.6.1",
   apps: [
     { path: "/Applications/Finder.app", name: "Finder", kind: "app", icon: null },
     { path: "https://youtube.com/", name: "YouTube", kind: "url", icon: null },
