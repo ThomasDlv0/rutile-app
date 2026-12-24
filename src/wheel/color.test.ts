@@ -1,29 +1,53 @@
 import { describe, expect, it } from "vitest";
-import { DARK_INK, LIGHT_INK, contrast, glow, isHexColor, readableInk } from "./color";
+import {
+  DARK_INK,
+  DEFAULT_ACCENT,
+  LIGHT_INK,
+  contrast,
+  isHexColor,
+  readableFill,
+  readableTint,
+} from "./color";
 
-describe("readableInk", () => {
-  it("garde le texte blanc sur les couleurs soutenues", () => {
-    for (const color of ["#3b82f6", "#f97316", "#16a34a", "#8b5cf6", "#6b7280", "#ec4899"]) {
-      expect(readableInk(color)).toBe(LIGHT_INK);
+const PICKED = ["#3b82f6", "#f97316", "#16a34a", "#8b5cf6", "#6b7280", "#ec4899", "#0b0b0b"];
+const BRIGHT = ["#f2b705", "#ffffff", "#a3e635"];
+/** Fond d'une part au repos (`--tile` dans wheel.css). */
+const TILE = "#2b2826";
+
+describe("readableFill", () => {
+  it("garde lisible le texte d'une part allumée, quelle que soit la couleur choisie", () => {
+    for (const color of [DEFAULT_ACCENT, ...PICKED, ...BRIGHT]) {
+      const { background, ink } = readableFill(color);
+      expect(contrast(background, ink), color).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it("passe au texte foncé sur une couleur claire", () => {
-    expect(readableInk("#f2b705")).toBe(DARK_INK);
-    expect(readableInk("#ffffff")).toBe(DARK_INK);
-    expect(readableInk("#a3e635")).toBe(DARK_INK);
+  it("laisse telle quelle une couleur où du blanc se lit déjà", () => {
+    expect(readableFill(DEFAULT_ACCENT)).toEqual({ background: DEFAULT_ACCENT, ink: LIGHT_INK });
+  });
+
+  it("garde l'éclat d'une couleur claire, avec un texte foncé", () => {
+    for (const color of BRIGHT) {
+      expect(readableFill(color)).toEqual({ background: color, ink: DARK_INK });
+    }
+  });
+});
+
+describe("readableTint", () => {
+  it("se lit toujours sur une part au repos", () => {
+    for (const color of [...PICKED, ...BRIGHT]) {
+      expect(contrast(readableTint(color), TILE), color).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("ne touche pas une couleur assez claire", () => {
+    expect(readableTint("#f2b705")).toBe("#f2b705");
   });
 });
 
 describe("contrast", () => {
   it("vaut 21 entre le noir et le blanc", () => {
     expect(contrast("#000000", "#ffffff")).toBeCloseTo(21);
-  });
-});
-
-describe("glow", () => {
-  it("rend la couleur à demi transparente", () => {
-    expect(glow("#2f7cf6")).toBe("rgba(47, 124, 246, 0.55)");
   });
 });
 

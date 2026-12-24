@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+/** Briques des pages de réglages : une section, une ligne, et ses contrôles. */
+
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { t } from "../i18n";
 import type { Settings } from "../ipc";
+import { Icon } from "../ui/Icon";
 import type { SortableRow, useSortable } from "./useSortable";
 
 /** Partie des réglages qu'un enregistrement concerne : ses erreurs s'affichent sous elle. */
@@ -24,62 +27,41 @@ export type Errors = Partial<Record<SectionId, string>>;
 /** Les curseurs n'enregistrent qu'une fois relâchés depuis un court instant. */
 export const SLIDER_COMMIT_MS = 300;
 
-/** Icône d'app ou de destination, ou initiale (« + » pour une part vide). */
-export function ItemIcon({
-  icon,
-  name,
-  small,
-}: {
-  icon?: string | null;
-  name?: string;
-  small?: boolean;
-}) {
-  if (icon) {
-    return <img className="settings-app-icon" data-small={small} src={icon} alt="" />;
-  }
+export function SectionError({ message }: { message?: string }) {
+  if (!message) return null;
   return (
-    <span className="settings-app-placeholder" data-small={small} aria-hidden="true">
-      {name ? name.slice(0, 1) : "+"}
-    </span>
+    <p className="section-error" role="alert">
+      <Icon name="alert" size={16} weight={2.25} />
+      {message}
+    </p>
   );
 }
 
+/** Réglages qui vont ensemble, sur une même carte. */
 export function Section({
   title,
+  note,
   error,
   sorting,
-  note,
-  action,
-  id,
   children,
 }: {
-  title: string;
+  title?: string;
+  /** Explication sous la carte : hors d'elle, pour ne pas passer pour une option. */
+  note?: string;
   error?: string;
   /** Une ligne est en train d'être glissée : les autres s'écartent en douceur. */
   sorting?: boolean;
-  /** Explication sous la carte : hors d'elle, pour ne pas passer pour une option. */
-  note?: ReactNode;
-  /** Bouton discret en face du titre. */
-  action?: ReactNode;
-  /** Ancre, pour y amener depuis un autre onglet. */
-  id?: string;
   children: ReactNode;
 }) {
+  const id = useId();
   return (
-    <section className="settings-section" id={id}>
-      <div className="section-head">
-        <h2>{title}</h2>
-        {action}
-      </div>
-      <div className="settings-card" data-sorting={sorting || undefined}>
+    <section className="section" aria-labelledby={title ? id : undefined}>
+      {title && <h2 id={id}>{title}</h2>}
+      <div className="card" data-sorting={sorting || undefined}>
         {children}
       </div>
-      {note && <p className="section-footnote">{note}</p>}
-      {error && (
-        <p className="section-error" role="alert">
-          {error}
-        </p>
-      )}
+      {note && <p className="section-note">{note}</p>}
+      <SectionError message={error} />
     </section>
   );
 }
@@ -89,38 +71,46 @@ export function Row({
   hint,
   icon,
   muted,
+  stacked,
   sortable,
   handle,
-  stacked,
+  onLit,
   children,
 }: {
   label: string;
-  hint?: string;
+  hint?: ReactNode;
   icon?: ReactNode;
+  /** Élément masqué ou vide : son nom s'efface un peu. */
   muted?: boolean;
-  /** Le réglage passe sous son nom, sur toute la largeur. */
+  /** Le contrôle passe sous le nom, sur toute la largeur. */
   stacked?: boolean;
   /** Ligne d'une liste qu'on réordonne en glissant, par sa poignée `handle`. */
   sortable?: SortableRow;
   handle?: ReactNode;
-  children: ReactNode;
+  /** La souris ou le focus arrive sur la ligne, ou la quitte. */
+  onLit?: (lit: boolean) => void;
+  children?: ReactNode;
 }) {
   return (
     <div
-      className="settings-row"
-      data-muted={muted}
+      className="row"
+      data-muted={muted || undefined}
       data-stacked={stacked || undefined}
       data-dragging={sortable?.dragging || undefined}
       ref={sortable?.ref}
       style={sortable?.style}
+      onPointerEnter={onLit && (() => onLit(true))}
+      onPointerLeave={onLit && (() => onLit(false))}
+      onFocus={onLit && (() => onLit(true))}
+      onBlur={onLit && (() => onLit(false))}
     >
       {handle}
-      {icon && <span className="row-icon">{icon}</span>}
+      {icon}
       <div className="row-text">
         <span className="row-label">{label}</span>
         {hint && <span className="row-hint">{hint}</span>}
       </div>
-      <div className="row-control">{children}</div>
+      {children && <div className="row-control">{children}</div>}
     </div>
   );
 }
@@ -138,11 +128,7 @@ export function DragHandle({
       title={t("settings.controls.drag")}
       {...handle}
     >
-      <svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true">
-        {[3, 8, 13].flatMap((y) =>
-          [2.5, 7.5].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.4" />),
-        )}
-      </svg>
+      <Icon name="grip" size={16} />
     </button>
   );
 }
@@ -150,21 +136,23 @@ export function DragHandle({
 /** Dernière ligne d'une liste : ajoute un élément. */
 export function AddRow({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" className="settings-row add-row" onClick={onClick}>
-      <span className="add-row-icon" aria-hidden="true">
-        +
+    <button type="button" className="row add-row" onClick={onClick}>
+      <span className="part-icon">
+        <Icon name="plus" size={16} weight={2} />
       </span>
-      <span className="row-label">{label}</span>
+      {label}
     </button>
   );
 }
 
 export function Toggle({
+  id,
   checked,
   label,
   disabled,
   onChange,
 }: {
+  id?: string;
   checked: boolean;
   label: string;
   disabled?: boolean;
@@ -172,6 +160,7 @@ export function Toggle({
 }) {
   return (
     <button
+      id={id}
       type="button"
       role="switch"
       aria-checked={checked}
@@ -179,9 +168,7 @@ export function Toggle({
       className="toggle"
       disabled={disabled}
       onClick={() => onChange(!checked)}
-    >
-      <span className="toggle-knob" />
-    </button>
+    />
   );
 }
 
@@ -192,7 +179,6 @@ export function Slider({
   max,
   step,
   disabled,
-  showValue,
   formatValue = String,
   ends,
   onCommit,
@@ -203,8 +189,8 @@ export function Slider({
   max: number;
   step?: number;
   disabled?: boolean;
-  showValue?: boolean;
   formatValue?: (value: number) => string;
+  /** Ce que veulent dire les deux bouts, à la place de la valeur. */
   ends?: [string, string];
   onCommit: (value: number) => void;
 }) {
@@ -219,22 +205,114 @@ export function Slider({
   };
 
   return (
-    <div className="slider" data-disabled={disabled}>
-      {ends && <span className="slider-end">{ends[0]}</span>}
+    <div className="slider" data-disabled={disabled || undefined}>
+      {ends && <span>{ends[0]}</span>}
       <input
         type="range"
         aria-label={label}
+        aria-valuetext={ends ? undefined : formatValue(draft)}
         min={min}
         max={max}
         step={step}
         value={draft}
         disabled={disabled}
-        style={{ "--fill": `${((draft - min) / (max - min)) * 100}%` } as React.CSSProperties}
+        style={{ "--fill": `${((draft - min) / (max - min)) * 100}%` } as CSSProperties}
         onChange={(event) => update(Number(event.target.value))}
       />
-      {ends && <span className="slider-end">{ends[1]}</span>}
-      {showValue && <span className="slider-value">{formatValue(draft)}</span>}
+      {ends ? <span>{ends[1]}</span> : <output>{formatValue(draft)}</output>}
     </div>
   );
 }
 
+/** Menu de choix du système. */
+export function Select<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: readonly { value: T; label: string; lang?: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <span className="select">
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value as T)}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value} lang={option.lang}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <Icon name="chevron" size={16} weight={2} />
+    </span>
+  );
+}
+
+/** Quelques choix côte à côte, dont un seul est pris. Aucun ne l'est quand `value` est `null`. */
+export function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T | null;
+  options: readonly { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  const name = useId();
+  return (
+    <div className="segmented" role="radiogroup" aria-label={label}>
+      {options.map((option) => (
+        <label key={option.value}>
+          <input
+            type="radio"
+            name={name}
+            checked={option.value === value}
+            onChange={() => onChange(option.value)}
+          />
+          <span>{option.label}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** État d'une autorisation ou d'un outil : un pictogramme et un mot, jamais la seule couleur. */
+export function Status({
+  tone,
+  children,
+}: {
+  tone: "good" | "bad" | "neutral";
+  children: string;
+}) {
+  return (
+    <span className="status" data-tone={tone}>
+      {tone !== "neutral" && (
+        <Icon name={tone === "good" ? "check" : "alert"} size={16} weight={2.25} />
+      )}
+      {children}
+    </span>
+  );
+}
+
+/** Marque la place d'un fragment de code dans un texte traduit. */
+const CODE_MARK = "\u0001";
+
+/** Texte traduit qui cite une commande : elle s'écrit en police de code, et se copie. */
+export function TextWithCode({ text, code }: { text: (code: string) => string; code: string }) {
+  const [before, after = ""] = text(CODE_MARK).split(CODE_MARK);
+  return (
+    <>
+      {before}
+      <code>{code}</code>
+      {after}
+    </>
+  );
+}

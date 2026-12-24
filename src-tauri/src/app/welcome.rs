@@ -8,6 +8,13 @@ use tauri::{AppHandle, Manager, Runtime, WebviewUrl, WebviewWindow, WebviewWindo
 use super::wheel::{self, Source};
 
 pub const WELCOME_LABEL: &str = "welcome";
+/// macOS prend sa barre de titre (32 points) sur cette hauteur, et la page y a un paragraphe de
+/// plus, sur les autorisations. Le français, le plus long, demande 630 points.
+const HEIGHT: f64 = if cfg!(target_os = "macos") {
+    680.0
+} else {
+    640.0
+};
 /// La fenêtre se ferme avant que la roue ne s'ouvre à sa place.
 const WHEEL_DELAY: Duration = Duration::from_millis(250);
 
@@ -19,7 +26,7 @@ pub fn open<R: Runtime>(app: &AppHandle<R>) {
     }
     let built = WebviewWindowBuilder::new(app, WELCOME_LABEL, WebviewUrl::App("index.html".into()))
         .title(i18n::t("welcome.windowTitle"))
-        .inner_size(440.0, 640.0)
+        .inner_size(440.0, HEIGHT)
         .resizable(false)
         .maximizable(false)
         .minimizable(false)

@@ -20,7 +20,7 @@ import {
   opensOnDwell,
   wheelModes,
 } from "./actions";
-import { ALL_MODES, type Mode, WEB_ICON } from "./formats";
+import { ALL_MODES, type Mode } from "./formats";
 import { MAX_SECTORS } from "./geometry";
 
 const file = (name: string, format: FileInfo["format"] = null, video: FileInfo["video"] = null) => ({
@@ -122,7 +122,7 @@ describe("roue personnalisée", () => {
       "MP3",
       "Capture",
       "Zone",
-      "1920",
+      "1920 px",
       "Ranger",
       "Build",
     ]);
@@ -148,9 +148,9 @@ describe("roue personnalisée", () => {
     });
     expect(filesFor(mail, [image])).toEqual([image]);
     expect(filesFor(folder, [image])).toEqual([]);
-    // Sans icône lisible, un dossier garde une pastille, un site son globe
-    expect(folder.glyph).toBe("files");
-    expect(site.icon).toBe(WEB_ICON);
+    // Sans icône lisible, un dossier et un site ont leur pictogramme
+    expect(folder.glyph).toBe("folder");
+    expect(site.glyph).toBe("globe");
   });
 
   it("reprend les conversions et les actions des roues de Rutile", () => {
@@ -169,10 +169,11 @@ describe("roue personnalisée", () => {
     const colored = colorizeActions(mixed, { png: "#111111", "action-capture": "#222222" });
     const [, , , png, mp3, capture, zone, fullHd] = colored;
     expect(png.color).toBe("#111111");
-    expect(mp3.color).toBe("#f97316");
     expect(capture.color).toBe("#222222");
     expect(zone.color).toBe("#222222");
-    expect(fullHd.color).toBe("#8b5cf6");
+    // Les parts dont on n'a pas choisi la couleur restent neutres
+    expect(mp3.color).toBeUndefined();
+    expect(fullHd.color).toBeUndefined();
   });
 
   it("garde l'index d'origine d'une part quand une part inconnue la précède", () => {
@@ -207,13 +208,15 @@ describe("roue personnalisée", () => {
     expect(disabledActions(nodes, []).size).toBe(0);
   });
 
-  it("propose chaque action une seule fois, à la couleur de sa part", () => {
+  it("propose chaque action une seule fois, rattachée à sa part", () => {
     const choices = actionChoices({ windowLayout: true });
     const all = choices.flatMap((choice) => choice.actions);
     const ids = all.map((item) => item.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(choices.map((choice) => choice.group.id)).not.toContain("action-apps");
-    for (const item of all) expect(item.color, item.id).toBeDefined();
+    for (const { group, actions } of choices) {
+      for (const item of actions) expect(item.family, item.id).toBe(group.id);
+    }
     // Les actions que la roue Actions ne propose que pour un fichier y sont aussi
     expect(ids).toEqual(expect.arrayContaining(["files-path", "pdf-text", "image-copy"]));
     const files = choices.find((choice) => choice.group.id === "action-files")!;
@@ -278,7 +281,18 @@ describe("couleurs", () => {
     const files = node("action-files", colored);
     expect(files.color).toBe("#123456");
     expect(files.children?.every((item) => item.color === "#123456")).toBe(true);
-    expect(files.ink).toBeDefined();
+  });
+
+  it("laisse neutres les parts dont on n'a pas choisi la couleur", () => {
+    const colored = colorizeActions(tree, { "action-files": "#123456" });
+    expect(node("action-capture", colored).color).toBeUndefined();
+    expect(node("action-capture", colored).children?.[0].color).toBeUndefined();
+  });
+
+  it("marque les parts où rester ouvre d'autres choix", () => {
+    const colored = colorizeActions(tree, {});
+    expect(node("action-capture", colored).more).toBe(true);
+    expect(node("action-text", colored).more).toBe(false);
   });
 });
 
@@ -458,6 +472,6 @@ describe("roue d'un fichier", () => {
   it("reprend la couleur choisie pour la part d'origine", () => {
     const colored = colorizeActions(fileTree(config, [image]), { "action-image": "#123456" });
     expect(node("image-half", colored).color).toBe("#123456");
-    expect(node("files-zip", colored).color).toBe("#f97316");
+    expect(node("files-zip", colored).color).toBeUndefined();
   });
 });

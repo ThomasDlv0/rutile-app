@@ -137,7 +137,8 @@ du curseur dit ce qui s'est passé, même si les notifications sont coupées.
 </p>
 
 Avec un fichier secoué, glissé ou sélectionné, la roue Actions ne montre que ce qui a un sens
-pour lui, directement sur la roue, chaque part avec son nom :
+pour lui, directement sur la roue. Chaque part a son icône, et le centre dit ce que fait celle
+que vous pointez :
 
 | Fichiers | Actions proposées |
 |---|---|
@@ -147,9 +148,9 @@ pour lui, directement sur la roue, chaque part avec son nom :
 | **Archives ZIP** | extraire |
 | **Tous** | ZIP, renommer, copier le chemin |
 
-Pour chaque type, l'onglet Actions des réglages choisit la roue qui s'ouvre d'abord (le
-convertisseur pour les images et les vidéos, la roue Actions pour le reste), ainsi que l'ordre
-des actions et celles qui s'affichent.
+Dans les réglages, la page « Toutes les roues » choisit pour chaque type la roue qui s'ouvre
+d'abord (le convertisseur pour les images et les vidéos, la roue Actions pour le reste), et la
+page « Actions » l'ordre des actions et celles qui s'affichent.
 
 ### Vos propres roues
 
@@ -197,31 +198,31 @@ notification annonce la fin de la conversion et propose d'afficher le fichier.
 
 Jusqu'à dix apps, une par part, avec leurs **pastilles de notifications** comme dans le Dock
 (macOS), y compris celles que le Dock garde pour une app fermée, comme Messages, si vous
-donnez à Rutile l'autorisation Accessibilité (Réglages → Apps). Un fichier lâché sur une app
+donnez à Rutile l'autorisation Accessibilité (Réglages → Général). Un fichier lâché sur une app
 s'ouvre avec elle. Une part peut aussi ouvrir un dossier ou un site web, qui s'affiche avec
 son logo : Rutile le demande au site lui-même, une fois, sans passer par un autre service.
 
 ### À vos couleurs
 
-<img src="docs/screenshots/reglages.gif" align="right" width="300" alt="Fenêtre des réglages : onglets Général, Roues, Couleurs, Apps et Partage">
+<p align="center">
+  <img src="docs/screenshots/reglages.png" width="880" alt="Fenêtre des réglages : les pages dans une barre latérale, et la roue Actions à côté de la liste de ses parts">
+</p>
 
-Les réglages tiennent en huit onglets :
+Les réglages tiennent dans une fenêtre, une page par sujet. La roue qu'on règle reste affichée à
+côté de la liste de ses parts, et chaque changement s'y voit tout de suite :
 
-- **Général** : raccourci, secouage et sa sensibilité, lancement à l'ouverture de session.
-- **Roues** : ordre des roues (en les glissant) et activation, les vôtres comprises, temps de
-  maintien, retour sur la dernière roue utilisée.
-- **Conversion** : qualité JPEG, WebP et AVIF.
-- **Couleurs** : cliquez une part de l'aperçu, ou son centre pour la surbrillance, puis
-  choisissez sa couleur parmi celles proposées ou dans le sélecteur du système. Liquid Glass
-  et contour de la roue (clair, noir ou aucun). Le texte passe en clair ou en foncé pour
-  rester lisible.
-- **Actions** : ordre et affichage des parts, roue ouverte d'abord et actions proposées pour
-  chaque type de fichier, et ce qui suit une capture.
+- **Général** : raccourci, secouage et sa sensibilité, langue, lancement à l'ouverture de
+  session, mises à jour, et toutes les autorisations de macOS au même endroit.
+- **Apparence** : une palette neutre ou en couleur, puis la couleur de chaque part, parmi celles
+  proposées ou dans le sélecteur du système. Liquid Glass, couleur de la part survolée et
+  contour de la roue. Le texte passe en clair ou en foncé pour rester lisible.
+- **Toutes les roues** : leur ordre (en les glissant), celles qui s'affichent, la roue ouverte
+  d'abord pour chaque type de fichier, le temps de maintien.
+- **Images et vidéos** : qualité JPEG, WebP et AVIF.
+- **Actions** : ordre et affichage des parts, avec ou sans fichier, et ce qui suit une capture.
 - **Apps** et **Partage** : de six à dix parts chacune, à réordonner en les glissant.
-- **Mes roues** : vos propres roues, avec leur aperçu, leurs parts et les fichiers qu'elles
-  concernent.
-
-<br clear="right">
+- **Mes roues** : chacune de vos roues a sa page, avec son nom, ses parts et les fichiers
+  qu'elle concerne.
 
 ## Formats pris en charge
 
@@ -278,7 +279,7 @@ premier lancement, expliqué ci-dessous.
    Réglages Système → Confidentialité et sécurité → Automatisation. Le secouage n'a pas
    besoin de l'accessibilité (il lit l'état de la souris sans intercepter d'événement) ;
    elle ne sert qu'aux pastilles des apps fermées, et Rutile ne la demande que si vous
-   cliquez sur « Autoriser… » dans Réglages → Apps.
+   cliquez sur « Autoriser… » dans Réglages → Général.
 
 </details>
 
@@ -357,7 +358,7 @@ exemple), Rutile en garde une copie à côté, `settings.json.bak`, avant de l'�
 Sur macOS 26 et plus récent, oui : le disque et le centre sont de vraies vues
 `NSGlassEffectView`, le verre du système. Sur les versions plus anciennes, sous Windows et sous
 Linux, ce verre n'existe pas : la roue en dessine une imitation, sans le flou ni la réfraction
-de ce qu'il y a derrière. Il se désactive dans Réglages → Couleurs.
+de ce qu'il y a derrière. Il se désactive dans Réglages → Apparence.
 
 </details>
 
@@ -406,7 +407,7 @@ puis toutes les six heures. S'il en trouve une plus récente, il propose de l'in
 redémarre. Rien n'est installé sans votre accord.
 
 - On peut aussi chercher soi-même : icône de la barre système → « Rechercher les mises à
-  jour… », ou Réglages → Général → Mises à jour, où la recherche automatique se désactive.
+  jour… », ou Réglages → Général, où la recherche automatique se désactive.
 - Sous Linux, une AppImage se remplace d'elle-même ; un `.deb` ou un `.rpm` demande le mot de
   passe administrateur.
 - La 1.1.0 et les versions d'avant n'ont pas ce système : installez une fois la nouvelle
@@ -479,7 +480,7 @@ combinaison dans Réglages → Général. Sous GNOME Wayland, passez par un racc
 
 Sans autorisation, Rutile ne voit que les pastilles des apps ouvertes. Messages ou Mail
 gardent la leur dans le Dock une fois fermés : pour la voir aussi sur la roue, cliquez sur
-« Autoriser… » dans Réglages → Apps, puis activez Rutile dans Réglages Système →
+« Autoriser… » dans Réglages → Général, puis activez Rutile dans Réglages Système →
 Confidentialité et sécurité → Accessibilité. Rutile n'étant pas signé par Apple, macOS peut
 ne plus le reconnaître après une mise à jour : retirez-le de la liste avec « − », puis
 autorisez-le de nouveau.
@@ -589,7 +590,8 @@ install Gyan.FFmpeg`, `sudo apt install ffmpeg`), ou celui que télécharge
 
 Aperçu de l'interface dans un navigateur, sans Tauri : `npm run dev`, puis
 `http://localhost:1420/?file=photo.png` (ou `?file=clip.mov`) pour la roue et
-`http://localhost:1420/?view=settings` pour les réglages.
+`http://localhost:1420/?view=settings` pour les réglages (`&platform=windows` ou `linux` pour les
+voir comme sur ce système).
 
 </details>
 
@@ -629,6 +631,7 @@ cargo clippy -p rutile-platform --target x86_64-unknown-linux-gnu
 src/                    interface React + TypeScript
   wheel/                roue : rendu, géométrie, survol, dépôt, couleurs
   settings/             fenêtre de réglages
+  ui/                   couleurs, tailles, pictogrammes et boutons communs à toutes les fenêtres
 crates/converter/       conversion d'images (Rust) et de vidéos (FFmpeg), auto-test
 crates/shake_detector/  reconnaissance du secouage à partir des mouvements de la souris
 crates/platform/        code propre à chaque système : souris, sélection, session, apps, partage

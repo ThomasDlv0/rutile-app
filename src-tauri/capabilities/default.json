@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissions de la roue, de la fenêtre de réglages et de l'accueil",
-  "windows": ["wheel", "settings", "welcome"],
+  "description": "Permissions de la roue et de l'accueil",
+  "windows": ["wheel", "welcome"],
   "permissions": ["core:default"]
 }

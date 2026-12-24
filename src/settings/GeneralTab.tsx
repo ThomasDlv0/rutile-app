@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { LANGUAGES, type MessageKey, languageName, setLanguage, t } from "../i18n";
@@ -6,35 +6,24 @@ import {
   UPDATE_PROGRESS_EVENT,
   checkUpdate,
   installUpdate,
-  openPermissionSettings,
   setLaunchAtLogin,
   type SettingsView,
   type UpdateStatus,
 } from "../ipc";
+import { Button, IconButton } from "../ui/Button";
+import { Keys, keysOf } from "../ui/Keys";
 import { recordShortcut } from "./accelerator";
-import { type Change, type Errors, Row, Section, Slider, Toggle } from "./controls";
-
-const PERMISSION_TEXT: Record<NonNullable<SettingsView["finderPermission"]>, MessageKey> = {
-  granted: "settings.permission.granted",
-  denied: "settings.permission.denied",
-  notAsked: "settings.permission.notAsked",
-  unknown: "settings.permission.unknown",
-};
-
-/** Marque la place d'un fragment de code dans un texte traduit. */
-const CODE_MARK = "\u0001";
-
-/** Le texte traduit, `code` en police de code à la place de la marque. */
-function withCode(text: string, code: string): ReactNode {
-  const [before, after = ""] = text.split(CODE_MARK);
-  return (
-    <>
-      {before}
-      <code>{code}</code>
-      {after}
-    </>
-  );
-}
+import {
+  type Change,
+  type Errors,
+  Row,
+  Section,
+  Select,
+  Slider,
+  TextWithCode,
+  Toggle,
+} from "./controls";
+import { Permissions } from "./Permissions";
 
 export function GeneralTab({
   view,
@@ -64,144 +53,116 @@ export function GeneralTab({
 
   return (
     <>
-      <LanguageSection view={view} error={errors.language} change={change} />
-
-      <Section
-        title={t("settings.general.open.title")}
-        error={errors.shortcut}
-        note={t("settings.general.open.note")}
-      >
+      <Section title={t("settings.general.open.title")} error={errors.shortcut ?? errors.shake}>
         {view.shortcutsSupported ? (
           <Row
             label={t("settings.general.shortcut.label")}
-            hint={
-              isMac
-                ? t("settings.general.shortcut.hintMac")
-                : t("settings.general.shortcut.hintOther")
-            }
+            hint={isMac ? t("settings.general.shortcut.hintMac") : undefined}
           >
+            {settings.shortcut !== view.defaultShortcut && (
+              <IconButton
+                icon="undo"
+                label={t("settings.general.shortcut.default")}
+                onClick={() => change("shortcut", { shortcut: view.defaultShortcut })}
+              />
+            )}
             <ShortcutRecorder
               label={view.shortcutLabel}
-              modifiersHint={t(isMac ? "settings.general.shortcut.modifiersMac" : "settings.general.shortcut.modifiersOther")}
+              modifiersHint={t(
+                isMac
+                  ? "settings.general.shortcut.modifiersMac"
+                  : "settings.general.shortcut.modifiersOther",
+              )}
               onRecord={(shortcut) => change("shortcut", { shortcut })}
             />
-            {settings.shortcut !== view.defaultShortcut && (
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => change("shortcut", { shortcut: view.defaultShortcut })}
-              >
-                {t("settings.general.shortcut.default")}
-              </button>
-            )}
           </Row>
         ) : (
-          <p className="section-note">{withCode(t("settings.general.shortcut.wayland", { command: CODE_MARK }), "rutile --open")}</p>
+          <Row
+            label={t("settings.general.shortcut.label")}
+            hint={
+              <TextWithCode
+                text={(command) => t("settings.general.shortcut.wayland", { command })}
+                code="rutile --open"
+              />
+            }
+          />
         )}
-      </Section>
-
-      <Section title={t("settings.general.shake.title")} error={errors.shake}>
         <Row
-          label={t("settings.general.shake.label")}
-          hint={
-            view.wayland
-              ? t("settings.general.shake.hintWayland")
-              : t("settings.general.shake.hint")
-          }
+          label={t("settings.general.shake.title")}
+          hint={t(view.wayland ? "settings.general.shake.hintWayland" : "settings.general.shake.hint")}
         >
           <Toggle
             checked={settings.shakeEnabled}
-            label={t("settings.general.shake.toggle")}
+            label={t("settings.general.shake.title")}
             onChange={(shakeEnabled) => change("shake", { shakeEnabled })}
           />
         </Row>
-        <Row label={t("settings.general.shake.sensitivity")}>
-          <Slider
-            label={t("settings.general.shake.sensitivityAria")}
-            value={settings.shakeSensitivity}
-            min={1}
-            max={10}
-            disabled={!settings.shakeEnabled}
-            ends={[t("settings.general.shake.firm"), t("settings.general.shake.light")]}
-            onCommit={(shakeSensitivity) => change("shake", { shakeSensitivity })}
-          />
-        </Row>
+        {settings.shakeEnabled && (
+          <Row label={t("settings.general.shake.sensitivity")}>
+            <Slider
+              label={t("settings.general.shake.sensitivityAria")}
+              value={settings.shakeSensitivity}
+              min={1}
+              max={10}
+              ends={[t("settings.general.shake.firm"), t("settings.general.shake.light")]}
+              onCommit={(shakeSensitivity) => change("shake", { shakeSensitivity })}
+            />
+          </Row>
+        )}
       </Section>
 
-      <Section title={t("settings.general.startup.title")} error={errors.startup}>
+      <Section
+        title={t("settings.general.app.title")}
+        error={errors.language ?? errors.startup ?? errors.updates}
+      >
+        <LanguageRow view={view} change={change} />
         <Row label={t("settings.general.startup.label")}>
           <Toggle
             checked={view.launchAtLogin}
-            label={t("settings.general.startup.toggle")}
+            label={t("settings.general.startup.label")}
             onChange={(enabled) => void toggleLaunchAtLogin(enabled)}
           />
         </Row>
+        <Row label={t("settings.updates.auto")} hint={t("settings.updates.autoHint")}>
+          <Toggle
+            checked={settings.autoUpdate}
+            label={t("settings.updates.auto")}
+            onChange={(autoUpdate) => change("updates", { autoUpdate })}
+          />
+        </Row>
+        <VersionRow version={view.version} />
       </Section>
 
-      <UpdatesSection view={view} error={errors.updates} change={change} />
-
-      {view.finderPermission && (
-        <Section title={t("settings.general.permissions.title")}>
-          <Row
-            label={t("settings.general.permissions.finder")}
-            hint={t("settings.general.permissions.finderHint")}
-          >
-            <span className="status" data-state={view.finderPermission}>
-              {t(PERMISSION_TEXT[view.finderPermission])}
-            </span>
-            {view.finderPermission === "denied" && (
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => void openPermissionSettings("automation")}
-              >
-                {t("settings.common.openSettings")}
-              </button>
-            )}
-          </Row>
-        </Section>
-      )}
+      <Permissions view={view} />
+      <KeyboardHelp />
     </>
   );
 }
 
 /** Langue de Rutile : celle du système par défaut, ou une autre au choix. Chaque langue est
  * nommée dans la sienne, pour qu'on retrouve la sienne même sans comprendre la langue en cours. */
-function LanguageSection({
-  view,
-  error,
-  change,
-}: {
-  view: SettingsView;
-  error?: string;
-  change: Change;
-}) {
-  const choice = view.settings.language;
+function LanguageRow({ view, change }: { view: SettingsView; change: Change }) {
+  const system = "system";
   return (
-    <Section title={t("settings.language.title")} error={error}>
-      <Row label={t("settings.language.label")} hint={t("settings.language.hint")}>
-        <select
-          className="text-input language-select"
-          aria-label={t("settings.language.label")}
-          value={choice ?? "system"}
-          onChange={(event) => {
-            const next = event.target.value === "system" ? null : event.target.value;
-            change("language", { language: next });
-            // Dans un navigateur, Rust n'est pas là pour annoncer la nouvelle langue
-            if (!isTauri()) setLanguage(next ?? view.systemLanguage);
-          }}
-        >
-          <option value="system">
-            {t("settings.language.system", { name: languageName(view.systemLanguage) })}
-          </option>
-          {LANGUAGES.map(({ code, name }) => (
-            <option key={code} value={code} lang={code}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </Row>
-    </Section>
+    <Row label={t("settings.language.title")}>
+      <Select
+        label={t("settings.language.title")}
+        value={view.settings.language ?? system}
+        options={[
+          {
+            value: system,
+            label: t("settings.language.system", { name: languageName(view.systemLanguage) }),
+          },
+          ...LANGUAGES.map(({ code, name }) => ({ value: code as string, label: name, lang: code })),
+        ]}
+        onChange={(value) => {
+          const next = value === system ? null : value;
+          change("language", { language: next });
+          // Dans un navigateur, Rust n'est pas là pour annoncer la nouvelle langue
+          if (!isTauri()) setLanguage(next ?? view.systemLanguage);
+        }}
+      />
+    </Row>
   );
 }
 
@@ -213,16 +174,27 @@ type UpdateState =
   | { step: "installing"; progress: number | null }
   | { step: "failed"; message: string };
 
-/** Version installée, recherche et installation d'une mise à jour, recherche automatique. */
-function UpdatesSection({
-  view,
-  error,
-  change,
-}: {
-  view: SettingsView;
-  error?: string;
-  change: Change;
-}) {
+function updateText(state: UpdateState): string | undefined {
+  switch (state.step) {
+    case "idle":
+      return undefined;
+    case "checking":
+      return t("settings.updates.searching");
+    case "installing":
+      return state.progress === null
+        ? t("settings.updates.downloading")
+        : t("settings.updates.progress", { percent: Math.round(state.progress * 100) });
+    case "failed":
+      return state.message;
+    case "done":
+      return state.status.available
+        ? t("settings.updates.available", { version: state.status.available })
+        : t("settings.updates.upToDate");
+  }
+}
+
+/** Version installée, recherche et installation d'une mise à jour. */
+function VersionRow({ version }: { version: string }) {
   const [state, setState] = useState<UpdateState>({ step: "idle" });
 
   // L'avancement arrive pendant le téléchargement ; Rutile redémarre ensuite
@@ -239,10 +211,10 @@ function UpdatesSection({
     try {
       const status = isTauri()
         ? await checkUpdate()
-        : { current: view.version, available: "9.9.0", notes: null };
+        : { current: version, available: "9.9.0", notes: null };
       setState({ step: "done", status });
-    } catch (err) {
-      setState({ step: "failed", message: String(err) });
+    } catch (error) {
+      setState({ step: "failed", message: String(error) });
     }
   };
 
@@ -250,61 +222,27 @@ function UpdatesSection({
     setState({ step: "installing", progress: null });
     try {
       if (isTauri()) await installUpdate();
-    } catch (err) {
-      setState({ step: "failed", message: String(err) });
+    } catch (error) {
+      setState({ step: "failed", message: String(error) });
     }
   };
 
   const available = state.step === "done" ? state.status.available : null;
-  const hint =
-    state.step === "checking"
-      ? t("settings.updates.searching")
-      : state.step === "installing"
-        ? state.progress === null
-          ? t("settings.updates.downloading")
-          : t("settings.updates.progress", { percent: Math.round(state.progress * 100) })
-        : state.step === "failed"
-          ? state.message
-          : state.step === "done"
-            ? available
-              ? t("settings.updates.available", { version: available })
-              : t("settings.updates.upToDate")
-            : undefined;
-
   return (
-    <Section title={t("settings.updates.title")} error={error}>
-      <Row label={t("settings.updates.version", { version: view.version })} hint={hint}>
-        {available ? (
-          <button
-            type="button"
-            className="link-button"
-            disabled={state.step !== "done"}
-            onClick={() => void install()}
-          >
-            {t("settings.updates.install", { version: available })}
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="link-button"
-            disabled={state.step === "checking" || state.step === "installing"}
-            onClick={() => void check()}
-          >
-            {t("settings.updates.check")}
-          </button>
-        )}
-      </Row>
-      <Row
-        label={t("settings.updates.auto")}
-        hint={t("settings.updates.autoHint")}
-      >
-        <Toggle
-          checked={view.settings.autoUpdate}
-          label={t("settings.updates.autoAria")}
-          onChange={(autoUpdate) => change("updates", { autoUpdate })}
-        />
-      </Row>
-    </Section>
+    <Row label={t("settings.updates.version", { version })} hint={updateText(state)}>
+      {available ? (
+        <Button variant="primary" onClick={() => void install()}>
+          {t("settings.updates.install", { version: available })}
+        </Button>
+      ) : (
+        <Button
+          disabled={state.step === "checking" || state.step === "installing"}
+          onClick={() => void check()}
+        >
+          {t("settings.updates.check")}
+        </Button>
+      )}
+    </Row>
   );
 }
 
@@ -319,7 +257,7 @@ function ShortcutRecorder({
   onRecord: (shortcut: string) => void;
 }) {
   const [recording, setRecording] = useState(false);
-  const [hint, setHint] = useState<string | null>(null);
+  const [needsModifier, setNeedsModifier] = useState(false);
 
   useEffect(() => {
     if (!recording) return;
@@ -333,7 +271,7 @@ function ShortcutRecorder({
       const recorded = recordShortcut(event);
       if (recorded.kind === "waiting") return;
       if (recorded.kind === "needsModifier") {
-        setHint(modifiersHint);
+        setNeedsModifier(true);
         return;
       }
       setRecording(false);
@@ -341,22 +279,56 @@ function ShortcutRecorder({
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [recording, onRecord, modifiersHint]);
+  }, [recording, onRecord]);
 
   return (
-    <div className="shortcut-recorder">
-      <button
-        type="button"
-        className="shortcut-button"
-        data-recording={recording}
-        onClick={() => {
-          setHint(null);
-          setRecording(!recording);
-        }}
-      >
-        {recording ? t("settings.general.shortcut.recording") : label}
-      </button>
-      {recording && hint && <span className="row-hint">{hint}</span>}
-    </div>
+    <button
+      type="button"
+      className="shortcut"
+      data-recording={recording || undefined}
+      aria-label={
+        recording ? undefined : `${t("settings.general.shortcut.label")} : ${label}`
+      }
+      aria-live="polite"
+      onClick={() => {
+        setNeedsModifier(false);
+        setRecording(!recording);
+      }}
+      onBlur={() => setRecording(false)}
+    >
+      {!recording ? (
+        <Keys keys={keysOf(label)} />
+      ) : needsModifier ? (
+        modifiersHint
+      ) : (
+        t("settings.general.shortcut.recording")
+      )}
+    </button>
+  );
+}
+
+const KEYBOARD: { keys: string[]; name?: MessageKey; does: MessageKey }[] = [
+  { keys: ["←", "→"], does: "settings.keys.choose" },
+  { keys: ["↵"], does: "settings.keys.run" },
+  { keys: ["1", "…", "9"], does: "settings.keys.direct" },
+  { keys: ["↑", "↓"], does: "settings.keys.switch" },
+  { keys: [], name: "settings.keys.escape", does: "settings.keys.close" },
+];
+
+/** Ce que font les touches, une fois la roue ouverte. */
+function KeyboardHelp() {
+  return (
+    <Section title={t("settings.keys.title")}>
+      <dl className="key-help">
+        {KEYBOARD.map(({ keys, name, does }) => (
+          <div key={does}>
+            <dt>
+              <Keys keys={name ? [t(name)] : keys} />
+            </dt>
+            <dd>{t(does)}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
   );
 }

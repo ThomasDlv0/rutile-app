@@ -1,11 +1,19 @@
-/** Couleurs choisies dans les réglages : lisibilité du texte et halo de la surbrillance. */
+/** Couleurs choisies dans les réglages, rendues lisibles : sur la roue, une couleur teinte le
+ * pictogramme d'une part au repos, et devient son fond quand elle s'allume. */
 
-/** Bleu de la part survolée, tant qu'aucune autre couleur n'est choisie (styles.css). */
-export const DEFAULT_ACCENT = "#2f7cf6";
+/** Le cuivre de Rutile, couleur d'une part allumée tant qu'aucune autre n'est choisie : le même
+ * que `--accent` dans `ui/tokens.css`. */
+export const DEFAULT_ACCENT = "#c94d18";
 export const LIGHT_INK = "#ffffff";
-export const DARK_INK = "#1d1d1f";
-/** Le texte reste blanc tant qu'il contraste assez : c'est du gras, sur une petite pastille. */
-const MIN_WHITE_CONTRAST = 2.3;
+export const DARK_INK = "#1d1a18";
+/** Fond d'une part au repos, comme `--tile` dans `wheel.css`. */
+const TILE = "#2b2826";
+/** Contraste d'un petit texte, au sens des WCAG. */
+const MIN_CONTRAST = 4.5;
+/** Au-delà de cette luminance (un jaune, un vert clair), le texte passe au foncé : assombrir la
+ * couleur jusqu'à y lire du blanc la rendrait méconnaissable. */
+const BRIGHT = 0.45;
+const MIX_STEP = 0.02;
 
 export function isHexColor(value: string): boolean {
   return /^#[0-9a-f]{6}$/i.test(value);
@@ -30,13 +38,32 @@ export function contrast(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/** Texte blanc sur une couleur soutenue, foncé sur une couleur claire. */
-export function readableInk(background: string): string {
-  return contrast(LIGHT_INK, background) >= MIN_WHITE_CONTRAST ? LIGHT_INK : DARK_INK;
+function mix(from: string, to: string, amount: number): string {
+  const target = channels(to);
+  const mixed = channels(from).map((value, index) =>
+    Math.round(value + (target[index] - value) * amount),
+  );
+  return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Halo de la surbrillance : la même couleur, à demi transparente. */
-export function glow(hex: string, alpha = 0.55): string {
-  const [r, g, b] = channels(hex);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+/** Rapproche `color` de `toward` juste assez pour qu'elle se détache de `against`. */
+function untilReadable(color: string, toward: string, against: string): string {
+  let result = color;
+  for (let amount = MIX_STEP; contrast(result, against) < MIN_CONTRAST && amount <= 1; amount += MIX_STEP) {
+    result = mix(color, toward, amount);
+  }
+  return result;
+}
+
+/** Fond d'une part allumée, et son texte. La couleur reste telle quelle si du blanc s'y lit,
+ * sinon elle fonce un peu ; une couleur claire garde son éclat et prend un texte foncé. */
+export function readableFill(color: string): { background: string; ink: string } {
+  if (luminance(color) > BRIGHT) return { background: color, ink: DARK_INK };
+  return { background: untilReadable(color, "#000000", LIGHT_INK), ink: LIGHT_INK };
+}
+
+/** Teinte du pictogramme et du nom d'une part au repos : la couleur, éclaircie s'il le faut pour
+ * se lire sur le fond sombre de la roue. */
+export function readableTint(color: string): string {
+  return untilReadable(color, "#ffffff", TILE);
 }

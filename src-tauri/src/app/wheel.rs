@@ -22,11 +22,11 @@ const DRAG_EVENT: &str = "wheel://drag";
 
 /// Taille logique de la fenêtre, identique à `tauri.conf.json`.
 pub const WHEEL_SIZE: f64 = 360.0;
-/// Distance entre le centre de la roue et le bouton de la part du haut, comme `BUTTON_ORBIT`
+/// Distance entre le centre de la roue et le milieu de la part du haut, comme `PART_ORBIT`
 /// dans `src/wheel/geometry.ts`.
-const TOP_PART_OFFSET: f64 = 123.0;
+const TOP_PART_OFFSET: f64 = 117.0;
 /// Rayon du cercle central, comme `HUB_RADIUS`.
-const HUB_RADIUS: f64 = 48.0;
+const HUB_RADIUS: f64 = 54.0;
 
 /// Extensions proposées par le sélecteur de fichiers.
 const IMAGE_EXTENSIONS: [&str; 14] = [
@@ -498,14 +498,14 @@ mod tests {
 
     #[test]
     fn un_fichier_secoue_arrive_sur_la_part_du_haut() {
-        // Le centre de la roue passe 123 pixels sous le curseur
-        assert_eq!(top(Anchor::TopPart, 300.0), 243);
+        // Le centre de la roue passe 117 pixels sous le curseur
+        assert_eq!(top(Anchor::TopPart, 300.0), 237);
     }
 
     #[test]
     fn la_position_tient_compte_de_l_echelle_de_l_ecran() {
         let top = window_top(Anchor::TopPart, 600.0, 0, 2000, 720, 2.0);
-        assert_eq!(top, 600 + 246 - 360);
+        assert_eq!(top, 600 + 234 - 360);
     }
 
     #[test]

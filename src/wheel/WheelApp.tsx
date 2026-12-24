@@ -74,6 +74,7 @@ import {
 } from "./formats";
 import { WINDOW_SIZE, isInsideHub } from "./geometry";
 import { t, useLanguage } from "../i18n";
+import { Icon } from "../ui/Icon";
 import {
   type HubText,
   type Point,
@@ -92,12 +93,12 @@ const DROP_SETTLE_MS = 250;
 const BUTTON_POLL_MS = 40;
 /** Ouverte par un secouage, la roue se ferme si aucun fichier n'arrive dans ce délai. */
 const DROP_WAIT_MS = 3000;
-/** Durées identiques aux animations de styles.css. */
+/** Durées identiques aux animations de wheel.css. */
 const CLOSE_ANIMATION_MS = 120;
 const RESULT_VISIBLE_MS = 450;
 /** Un fichier produit reste au centre un peu plus longtemps : on peut le glisser ailleurs. */
 const RESULT_DRAG_MS = 1800;
-/** Durée d'une annonce à l'écran, puis de sa disparition, comme dans styles.css. */
+/** Durée d'une annonce à l'écran, puis de sa disparition, comme dans wheel.css. */
 const TOAST_VISIBLE_MS = 2600;
 const TOAST_LEAVE_MS = 180;
 /** Mouvement qui réarme l'ouverture d'une sous-roue au maintien. */
@@ -1055,14 +1056,14 @@ export function WheelApp() {
       keyboard
       onToggleMode={() => (back ? goBack() : next && chooseMode(next))}
       onDragOutputs={dragOutputs}
-      modeDots={back ? undefined : { count: modes.length, current: modes.indexOf(mode) }}
+      place={back ? undefined : { count: modes.length, current: modes.indexOf(mode) }}
       onStep={stepMode}
     />
   );
   const notice = toast && (
     <div className="toast" data-ok={toast.ok} data-leaving={toastLeaving} role="status">
       <span className="toast-icon" aria-hidden="true">
-        {toast.ok ? "✓" : "!"}
+        <Icon name={toast.ok ? "check" : "alert"} size={18} weight={2.25} />
       </span>
       <span className="toast-text">
         <span className="toast-title">{toast.title}</span>

@@ -1,0 +1,556 @@
+/* La roue et ses annonces. Elles flottent au-dessus de n'importe quel fond : leurs couleurs sont
+   sombres dans les deux thèmes, et les textes toujours posés sur une case assez opaque. */
+.wheel-root,
+.toast {
+  color-scheme: dark;
+  --ink: #f5f2f0;
+  --ink-muted: #bdb6b0;
+  --disc: #1b1918;
+  --disc-line: transparent;
+  --disc-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  --tile: #2b2826;
+  --tile-hover: #35312f;
+  --tile-line: transparent;
+  --hub: transparent;
+  --ring: rgba(255, 255, 255, 0.2);
+  color: var(--ink);
+}
+
+.wheel-root {
+  position: relative;
+  width: 360px;
+  height: 360px;
+}
+
+.wheel-root[data-hot="true"] {
+  cursor: pointer;
+}
+
+/* Contour du disque choisi dans les réglages ; « color » vient du composant */
+.wheel-root[data-border="light"] {
+  --disc-line: rgba(255, 255, 255, 0.28);
+}
+
+.wheel-root[data-border="dark"] {
+  --disc-line: rgba(0, 0, 0, 0.7);
+}
+
+/* Liquid Glass. `native` : le verre de macOS est posé derrière la page. Le bord et les jeux
+   entre les cases le laissent voir ; les cases, teintées, gardent leurs textes lisibles même
+   devant une fenêtre blanche. `css` : son imitation, sur les systèmes qui ne l'ont pas */
+.wheel-root[data-glass="native"],
+.wheel-root[data-glass="css"] {
+  --tile: rgba(24, 21, 20, 0.66);
+  /* Devant un fond sombre, le verre l'est aussi : un filet garde les cases séparées */
+  --tile-line: rgba(255, 255, 255, 0.1);
+  --hub: rgba(24, 21, 20, 0.5);
+  --ink-muted: #d6d0cb;
+  --ring: rgba(255, 255, 255, 0.32);
+}
+
+.wheel-root[data-glass="native"] {
+  --disc: transparent;
+  --disc-shadow: 0 0 transparent;
+}
+
+.wheel-root[data-glass="css"] {
+  --disc: rgba(46, 42, 40, 0.62);
+}
+
+.wheel-root[data-glass="css"] .disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.28);
+}
+
+/* Ouverture et fermeture : mêmes durées que CLOSE_ANIMATION_MS et que `glass.rs` */
+.wheel {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.wheel[data-phase="open"] {
+  animation: wheel-in 150ms var(--ease) forwards;
+}
+
+.wheel[data-phase="closing"] {
+  animation: wheel-out 120ms ease-in forwards;
+}
+
+@keyframes wheel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wheel-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+.disc {
+  position: absolute;
+  inset: 15px;
+  border-radius: 50%;
+  background: var(--disc);
+  box-shadow:
+    var(--disc-shadow),
+    inset 0 0 0 1.5px var(--disc-line);
+}
+
+.wheel-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Cases */
+.tile {
+  fill: var(--tile);
+  stroke: var(--tile-line);
+}
+
+.tile[data-quiet="true"] {
+  opacity: 0.55;
+}
+
+/* Part allumée : une seule case, qui tourne d'une part à l'autre */
+.tile-lit {
+  fill: var(--lit);
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition:
+    transform var(--normal) var(--ease),
+    opacity var(--fast) ease-out,
+    fill var(--fast) ease-out;
+}
+
+.tile-lit[data-visible="true"] {
+  opacity: 1;
+}
+
+.tile-lit[data-appearing="true"] {
+  transition: opacity var(--fast) ease-out;
+}
+
+.wheel-root[data-hot="true"]:active .tile-lit {
+  opacity: 0.82;
+}
+
+/* Repère d'une part où rester ouvre d'autres choix ; il s'allonge pendant qu'on y reste */
+.tile-more,
+.tile-dwell {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.tile-more {
+  opacity: 0.38;
+  transition: opacity var(--fast) ease-out;
+}
+
+.tile-more[data-active="true"] {
+  stroke: var(--lit-ink);
+  opacity: 1;
+}
+
+.tile-dwell {
+  stroke: var(--lit-ink);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: fill-line var(--dwell-ms, 1000ms) linear forwards;
+}
+
+@keyframes fill-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Contenu d'une part, seul au milieu de sa case : le centre dit le reste. Les clics passent
+   au travers : c'est toute la case qui répond */
+.part {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--tint, var(--ink));
+  font: inherit;
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition:
+    color var(--fast) ease-out,
+    opacity var(--fast) ease-out;
+}
+
+.wheel[data-phase="open"] .part {
+  animation: part-in 160ms var(--ease) backwards;
+  animation-delay: calc(var(--order) * 10ms);
+}
+
+@keyframes part-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.88);
+  }
+}
+
+.part:focus-visible {
+  outline: none;
+}
+
+.part[data-active="true"] {
+  color: var(--lit-ink);
+}
+
+.part[data-unavailable="true"] {
+  opacity: 0.36;
+}
+
+.wheel-root[data-busy="true"] .part:not([data-active="true"]) {
+  opacity: 0.4;
+}
+
+.part[data-kind="add"] {
+  color: var(--ink-muted);
+}
+
+.part[data-kind="add"][data-active="true"] {
+  color: var(--lit-ink);
+}
+
+/* Part sans image à elle : son nom, dont nameLayout.ts choisit la largeur, la taille et le
+   nombre de lignes */
+.part-name {
+  /* Sous macOS, le bas d'un « g » dépasse de la ligne : la marge le garde, sans rien décaler */
+  margin-block: -2px;
+  padding-block: 2px;
+  overflow: hidden;
+  font-weight: var(--semibold);
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.part-name[data-lines="2"] {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.part-format {
+  font-size: 18px;
+  font-weight: var(--semibold);
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.wheel[data-density="regular"] .part-format {
+  font-size: 17px;
+}
+
+.wheel[data-density="tight"] .part-format {
+  font-size: 15px;
+}
+
+.part-app {
+  display: block;
+}
+
+/* Notifications d'une app, comme dans le Dock de macOS */
+.part-badge {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 18px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border-radius: var(--radius-round);
+  background: #d92d20;
+  color: #ffffff;
+  font-size: var(--size-caption);
+  font-weight: var(--semibold);
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Au-dessus d'un nom, pour n'en cacher aucune lettre */
+.part[data-kind="name"] .part-badge {
+  top: -18px;
+  right: -9px;
+}
+
+/* Anneau du centre : la roue affichée, puis l'attente et l'avancement */
+.ring > * {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.ring-segment {
+  stroke: var(--ring);
+  transition: stroke var(--normal) ease-out;
+}
+
+.ring-segment[data-current="true"] {
+  stroke: var(--ink);
+}
+
+.ring-value {
+  stroke: var(--ring-value);
+  stroke-dasharray: 1;
+  transform: rotate(-90deg);
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 200ms ease-out;
+}
+
+.ring-dwell {
+  stroke-dashoffset: 1;
+  /* Une courte attente, pour ne pas clignoter quand un fichier ne fait que traverser */
+  animation: fill-line calc(var(--dwell-ms, 1000ms) - 120ms) linear 120ms forwards;
+}
+
+.ring-spin {
+  stroke-dasharray: 0.22 0.78;
+  animation: ring-spin 900ms linear infinite;
+}
+
+@keyframes ring-spin {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+
+.ring-result {
+  stroke: var(--ring-value);
+}
+
+.ring-result[data-state="failed"] {
+  stroke: #ff8178;
+}
+
+/* Centre */
+.hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  box-sizing: border-box;
+  margin: -54px 0 0 -54px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 50%;
+  background: var(--hub);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hub-toggle {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background-color var(--fast) ease-out;
+}
+
+.hub-toggle:hover {
+  background: var(--tile-hover);
+}
+
+.wheel-root[data-glass="native"] .hub-toggle:hover,
+.wheel-root[data-glass="css"] .hub-toggle:hover {
+  background: rgba(24, 21, 20, 0.7);
+}
+
+.hub-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.hub-drag {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.hub-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  animation: hub-in 140ms ease-out;
+}
+
+@keyframes hub-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+.hub-label {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--size-small);
+  font-weight: var(--semibold);
+  line-height: 15px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.hub-label[data-tone="file"] {
+  font-size: var(--size-caption);
+  font-weight: var(--medium);
+  line-height: 14px;
+  -webkit-line-clamp: 2;
+}
+
+.hub-label[data-tone="muted"] {
+  color: var(--ink-muted);
+}
+
+.hub-hint {
+  color: var(--ink-muted);
+  font-size: var(--size-caption);
+  line-height: 13px;
+}
+
+.hub-figure {
+  font-size: var(--size-title);
+  font-weight: var(--semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+/* Résultat d'une action : la roue est fermée, seule cette bulle reste à côté du curseur */
+.toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 332px;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  border-radius: var(--radius-panel);
+  background: var(--disc);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  transform: translate(-50%, -50%);
+  animation: toast-in var(--normal) var(--ease) both;
+  pointer-events: none;
+}
+
+/* Même durée que TOAST_LEAVE_MS */
+.toast[data-leaving="true"] {
+  animation: toast-out 180ms ease-in forwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+.toast-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1e7a45;
+  color: #ffffff;
+}
+
+.toast[data-ok="false"] .toast-icon {
+  background: #b3261e;
+}
+
+.toast-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.toast-title {
+  font-size: var(--size-body);
+  font-weight: var(--semibold);
+}
+
+.toast-body {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: var(--size-small);
+  line-height: 16px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel,
+  .wheel[data-phase="open"] .part,
+  .hub-text,
+  .toast {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+
+  .tile-lit,
+  .part,
+  .ring-value {
+    transition-duration: 1ms;
+  }
+
+  .ring-spin {
+    animation-duration: 2.4s;
+  }
+}

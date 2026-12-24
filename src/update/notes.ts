@@ -1,7 +1,7 @@
 /** Notes de version en Markdown simple (celui de docs/release-notes), en blocs à afficher.
  * Rien n'est interprété comme du HTML. */
 
-export type Inline = { text: string; strong?: boolean; code?: boolean };
+export type Inline = { text: string; strong?: boolean; em?: boolean; code?: boolean };
 
 export type NoteBlock =
   | { kind: "heading"; inlines: Inline[] }
@@ -10,8 +10,10 @@ export type NoteBlock =
 
 const HEADING = /^#{1,6}\s+(.+)$/;
 const ITEM = /^\s{0,3}[-*+]\s+(.+)$/;
-/** Gras, code, puis lien dont seul le texte reste. */
-const INLINE = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\([^)]*\)/g;
+/** Gras, italique (collé à ses astérisques), code, puis lien dont seul le texte reste. */
+const INLINE = /\*\*(.+?)\*\*|\*([^\s*](?:[^*]*[^\s*])?)\*|`([^`]+)`|\[([^\]]+)\]\([^)]*\)/g;
+
+const isPlain = ({ strong, em, code }: Inline) => !strong && !em && !code;
 
 export function parseInline(text: string): Inline[] {
   const inlines: Inline[] = [];
@@ -19,7 +21,7 @@ export function parseInline(text: string): Inline[] {
   const push = (inline: Inline) => {
     // Deux morceaux simples qui se suivent n'en font qu'un
     const previous = inlines[inlines.length - 1];
-    if (previous && !previous.strong && !previous.code && !inline.strong && !inline.code) {
+    if (previous && isPlain(previous) && isPlain(inline)) {
       previous.text += inline.text;
     } else if (inline.text) {
       inlines.push(inline);
@@ -27,8 +29,9 @@ export function parseInline(text: string): Inline[] {
   };
   for (const match of text.matchAll(INLINE)) {
     push({ text: text.slice(last, match.index) });
-    const [, strong, code, link] = match;
+    const [, strong, em, code, link] = match;
     if (strong !== undefined) push({ text: strong, strong: true });
+    else if (em !== undefined) push({ text: em, em: true });
     else if (code !== undefined) push({ text: code, code: true });
     else push({ text: link });
     last = match.index + match[0].length;

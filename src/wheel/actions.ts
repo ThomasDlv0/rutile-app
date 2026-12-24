@@ -8,16 +8,15 @@ import type {
   PartEntry,
   WheelConfig,
 } from "../ipc";
-import { readableInk } from "./color";
-import type { GlyphName } from "./ActionGlyph";
+import type { IconName } from "../ui/Icon";
 import {
   type Mode,
   OUTPUT_FORMATS,
   type OutputFormat,
   VIDEO_FORMATS,
   type VideoFormat,
-  WEB_ICON,
   type WheelItem,
+  appImage,
   customIndex,
   isCustomMode,
 } from "./formats";
@@ -55,16 +54,6 @@ export interface ActionNode extends WheelItem {
   /** Masquée tant que l'utilisateur ne l'a pas affichée dans les réglages. */
   offByDefault?: boolean;
 }
-
-const BLUE = "#3b82f6";
-const GREEN = "#16a34a";
-const PINK = "#ec4899";
-const ORANGE = "#f97316";
-const VIOLET = "#8b5cf6";
-const RED = "#e5484d";
-const SLATE = "#64748b";
-const TEAL = "#0d9488";
-const YELLOW = "#f2b705";
 
 /** Noms des parts du catalogue : leurs textes sont dans `wheel.json`, sous `wheel.actions`. */
 type PartName =
@@ -183,17 +172,18 @@ const COLOR: readonly ActionNode[] = (["hex", "rgb", "hsl"] as const).map((forma
   get action() {
     return t("wheel.actions.color.copy", { format: format.toUpperCase() });
   },
-  glyph: "color",
+  // Trois fois la même pipette ne dirait rien : le nom du format, en grand
+  format: true,
   hides: true,
   run: { kind: "color", format },
 }));
 
-const FILES_FAMILY = { family: "action-files", color: ORANGE } as const;
-const IMAGE_FAMILY = { family: "action-image", color: VIOLET } as const;
-const VIDEO_FAMILY = { family: "action-video", color: RED } as const;
-const TEXT_FAMILY = { family: "action-text", color: GREEN } as const;
+const FILES_FAMILY = { family: "action-files" } as const;
+const IMAGE_FAMILY = { family: "action-image" } as const;
+const VIDEO_FAMILY = { family: "action-video" } as const;
+const TEXT_FAMILY = { family: "action-text" } as const;
 
-const renamePart = (style: Extract<ActionRequest, { kind: "rename" }>["style"], glyph: GlyphName) =>
+const renamePart = (style: Extract<ActionRequest, { kind: "rename" }>["style"], glyph: IconName) =>
   entry(
     { id: `rename-${style}`, glyph, needs: "files", run: { kind: "rename", style } },
     `rename.${style}`,
@@ -202,7 +192,7 @@ const renamePart = (style: Extract<ActionRequest, { kind: "rename" }>["style"], 
 const RENAME: readonly ActionNode[] = [
   renamePart("number", "number"),
   renamePart("date", "date"),
-  renamePart("lowercase", "lower"),
+  renamePart("lowercase", "lowercase"),
   renamePart("clean", "clean"),
   // Sans fichier : il rend leur nom à ceux du dernier renommage
   entry({ id: "rename-undo", glyph: "undo", run: { kind: "undoRename" }, ...FILES_FAMILY }, "rename.undo"),
@@ -225,7 +215,7 @@ const EXTRACT = entry(
 );
 
 const IMAGES_PDF = entry(
-  { id: "files-pdf", glyph: "pdf", needs: "images", run: { kind: "imagesToPdf" }, ...FILES_FAMILY },
+  { id: "files-pdf", glyph: "document", needs: "images", run: { kind: "imagesToPdf" }, ...FILES_FAMILY },
   "files.pdf",
 );
 
@@ -284,7 +274,7 @@ const FILES: readonly ActionNode[] = [ZIP, EXTRACT, IMAGES_PDF, MERGE, PDF_COMPR
 const imagePart = (
   id: string,
   retouch: Extract<ActionRequest, { kind: "retouch" }>["retouch"],
-  glyph: GlyphName,
+  glyph: IconName,
   name: PartName,
   texts?: PartTexts,
 ) =>
@@ -301,8 +291,8 @@ const imagePart = (
   );
 
 const IMAGE: readonly ActionNode[] = [
-  imagePart("half", "half", "half", "image.half"),
-  imagePart("fullHd", "fullHd", "full", "image.fullHd"),
+  imagePart("half", "half", "shrink", "image.half"),
+  imagePart("fullHd", "fullHd", "resize", "image.fullHd"),
   imagePart("compress", "compress", "compress", "image.compress"),
   imagePart("strip", "stripMetadata", "shield", "image.strip"),
 ];
@@ -321,7 +311,7 @@ const VIDEO: readonly ActionNode[] = [
     entry(
       {
         id: `video-fit-${megabytes}`,
-        glyph: "compress",
+        format: true,
         needs: "videos",
         run: { kind: "video", rework: { kind: "fit", megabytes } },
       },
@@ -332,7 +322,7 @@ const VIDEO: readonly ActionNode[] = [
       },
     ),
   ),
-  entry({ id: "video-gif", glyph: "gif", needs: "videos", convert: "gif" }, "video.gif"),
+  entry({ id: "video-gif", glyph: "film", needs: "videos", convert: "gif" }, "video.gif"),
   entry({ id: "video-mp3", glyph: "music", needs: "videos", convert: "mp3" }, "video.mp3"),
   entry(
     {
@@ -347,7 +337,7 @@ const VIDEO: readonly ActionNode[] = [
 
 const windowPart = (
   layout: Extract<ActionRequest, { kind: "place" }>["layout"],
-  glyph: GlyphName,
+  glyph: IconName,
 ) =>
   entry(
     { id: `windows-${layout}`, glyph, hides: true, run: { kind: "place", layout } },
@@ -359,7 +349,7 @@ const WINDOWS: readonly ActionNode[] = [
   windowPart("right", "right"),
   windowPart("top", "top"),
   windowPart("bottom", "bottom"),
-  windowPart("maximize", "full"),
+  windowPart("maximize", "expand"),
   windowPart("center", "center"),
 ];
 
@@ -373,7 +363,6 @@ export function actionCatalog(config: Pick<WheelConfig, "windowLayout">): Action
       {
         id: "action-capture",
         glyph: "capture",
-        color: BLUE,
         hides: true,
         run: { kind: "capture", target: "zone", delay: 0 },
         children: CAPTURE,
@@ -382,14 +371,13 @@ export function actionCatalog(config: Pick<WheelConfig, "windowLayout">): Action
       { hint: () => t("wheel.actions.group.capture.hint") },
     ),
     entry(
-      { id: "action-text", glyph: "text", color: GREEN, hides: true, run: { kind: "text" } },
+      { id: "action-text", glyph: "text", hides: true, run: { kind: "text" } },
       "group.text",
     ),
     entry(
       {
         id: "action-color",
         glyph: "color",
-        color: PINK,
         hides: true,
         run: { kind: "color", format: "hex" },
         children: COLOR,
@@ -397,19 +385,19 @@ export function actionCatalog(config: Pick<WheelConfig, "windowLayout">): Action
       "group.color",
       { hint: () => t("wheel.actions.group.color.hint") },
     ),
-    entry({ id: "action-files", glyph: "files", color: ORANGE, children: FILES }, "group.files"),
-    entry({ id: "action-image", glyph: "image", color: VIOLET, children: IMAGE }, "group.image"),
-    entry({ id: "action-video", glyph: "video", color: RED, children: VIDEO }, "group.video"),
+    entry({ id: "action-files", glyph: "folder", group: true, children: FILES }, "group.files"),
+    entry({ id: "action-image", glyph: "image", group: true, children: IMAGE }, "group.image"),
+    entry({ id: "action-video", glyph: "video", group: true, children: VIDEO }, "group.video"),
   ];
   if (config.windowLayout) {
     tree.push(
       entry(
-        { id: "action-windows", glyph: "grid", color: SLATE, children: WINDOWS },
+        { id: "action-windows", glyph: "windows", group: true, children: WINDOWS },
         "group.windows",
       ),
     );
   }
-  tree.push(entry({ id: "action-apps", glyph: "star", color: TEAL, goesTo: "apps" }, "group.apps"));
+  tree.push(entry({ id: "action-apps", glyph: "apps", goesTo: "apps" }, "group.apps"));
   return tree;
 }
 
@@ -570,7 +558,7 @@ function descendants(nodes: readonly ActionNode[] = []): ActionNode[] {
 
 /** Actions qu'on peut poser sur une roue personnalisée, rangées par part de la roue Actions :
  * la part entière d'abord (elle garde sa sous-roue), puis chacune de ses actions, avec celles
- * que la roue Actions ne propose que pour un fichier. Chacune porte la couleur de sa part. */
+ * que la roue Actions ne propose que pour un fichier. Chacune suit la couleur de sa part. */
 export function actionChoices(
   config: Pick<WheelConfig, "windowLayout">,
 ): { group: ActionNode; actions: ActionNode[] }[] {
@@ -588,7 +576,7 @@ export function actionChoices(
       );
       return {
         group,
-        actions: unique.map((node) => ({ ...node, family, color: node.color ?? group.color })),
+        actions: unique.map((node) => ({ ...node, family })),
       };
     });
 }
@@ -622,8 +610,7 @@ function basePartNode(
         label: part.name,
         action: t("wheel.open", { name: part.name }),
         dragAction: t("wheel.openWith", { name: part.name }),
-        // Sans icône lisible, la part garde une pastille
-        ...(part.icon ? { icon: part.icon } : { glyph: "grid" as const, color: SLATE }),
+        ...appImage(part),
         opens: true,
         takesFiles: true,
         run,
@@ -633,7 +620,7 @@ function basePartNode(
         id,
         label: part.name,
         action: t("wheel.open", { name: part.name }),
-        ...(part.icon ? { icon: part.icon } : { glyph: "files" as const, color: BLUE }),
+        ...appImage(part),
         opens: true,
         run,
       };
@@ -642,7 +629,7 @@ function basePartNode(
         id,
         label: part.name,
         action: t("wheel.open", { name: part.name }),
-        icon: part.icon ?? WEB_ICON,
+        ...appImage(part),
         opens: true,
         run,
       };
@@ -653,7 +640,7 @@ function basePartNode(
           id,
           label: image.label,
           action: t("wheel.convertTo", { format: image.label }),
-          color: image.color,
+          format: true,
           family: image.id,
           needs: "images",
           convertImage: image.id,
@@ -665,7 +652,7 @@ function basePartNode(
         id,
         label: video.label,
         action: "action" in video ? video.action : t("wheel.convertTo", { format: video.label }),
-        color: video.color,
+        format: true,
         family: video.id,
         needs: "videos",
         convert: video.id,
@@ -682,7 +669,6 @@ function basePartNode(
         label: part.name,
         action: part.name,
         glyph: part.kind === "command" ? "terminal" : "play",
-        color: YELLOW,
         family: CUSTOM_ID,
         hides: part.kind === "shortcut",
         takesFiles: true,
@@ -733,7 +719,7 @@ export function colorizeActions(
     const family = node.family !== undefined ? colors[node.family] : undefined;
     const color = colors[node.id] ?? family ?? inherited ?? node.color;
     const children = node.children && colorizeActions(node.children, colors, color);
-    return { ...node, children, color, ink: color ? readableInk(color) : undefined };
+    return { ...node, children, color, more: children !== undefined };
   });
 }
 

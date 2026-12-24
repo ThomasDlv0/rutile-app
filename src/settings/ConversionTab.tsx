@@ -2,7 +2,13 @@ import { useEffect, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { t } from "../i18n";
 import { videoSupport, type Settings, type VideoSupport } from "../ipc";
-import { type Change, Row, Section, Slider } from "./controls";
+import { type Change, Row, Section, Slider, Status, TextWithCode } from "./controls";
+
+const QUALITIES = [
+  { label: "JPEG", key: "jpegQuality" },
+  { label: "WebP", key: "webpQuality" },
+  { label: "AVIF", key: "avifQuality" },
+] as const;
 
 export function ConversionTab({
   settings,
@@ -27,20 +33,13 @@ export function ConversionTab({
         error={error}
         note={t("settings.conversion.quality.note")}
       >
-        {(
-          [
-            ["JPEG", "jpegQuality"],
-            ["WebP", "webpQuality"],
-            ["AVIF", "avifQuality"],
-          ] as const
-        ).map(([label, key]) => (
+        {QUALITIES.map(({ label, key }) => (
           <Row key={key} label={label}>
             <Slider
               label={t("settings.conversion.quality.aria", { format: label })}
               value={settings[key]}
               min={1}
               max={100}
-              showValue
               onCommit={(value) => change("quality", { [key]: value })}
             />
           </Row>
@@ -48,24 +47,33 @@ export function ConversionTab({
       </Section>
 
       <Section title={t("settings.conversion.vector.title")}>
-        <p className="section-note">{t("settings.conversion.vector.note")}</p>
+        <Row label="SVG" hint={t("settings.conversion.vector.note")} />
       </Section>
 
       <Section title={t("settings.conversion.videos.title")}>
         <Row
           label="FFmpeg"
           hint={
-            video === null
-              ? t("settings.conversion.videos.searching")
-              : video.available
-                ? t("settings.conversion.videos.available")
-                : t("settings.conversion.videos.install", { command: video.installHint })
+            video === null ? (
+              t("settings.conversion.videos.searching")
+            ) : video.available ? (
+              t("settings.conversion.videos.available")
+            ) : (
+              <TextWithCode
+                text={(command) => t("settings.conversion.videos.install", { command })}
+                code={video.installHint}
+              />
+            )
           }
         >
           {video && (
-            <span className="status" data-state={video.available ? "granted" : "denied"}>
-              {video.available ? t("settings.conversion.videos.installed") : t("settings.conversion.videos.missing")}
-            </span>
+            <Status tone={video.available ? "good" : "bad"}>
+              {t(
+                video.available
+                  ? "settings.conversion.videos.installed"
+                  : "settings.conversion.videos.missing",
+              )}
+            </Status>
           )}
         </Row>
       </Section>

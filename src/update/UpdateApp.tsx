@@ -3,6 +3,8 @@ import { isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { GemIcon } from "../GemIcon";
 import { t, useLanguage } from "../i18n";
+import { Button, IconButton } from "../ui/Button";
+import { Icon } from "../ui/Icon";
 import {
   UPDATE_PROMPT_EVENT,
   acceptUpdate,
@@ -54,7 +56,7 @@ function previewView(): UpdateView {
 export function UpdateApp() {
   useLanguage();
   const [view, setView] = useState<UpdateView | null>(isTauri() ? null : previewView);
-  const page = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -122,27 +124,26 @@ export function UpdateApp() {
   }, [previewProgress]);
 
   if (!view) return null;
-  const platform = view.platform === "macos" ? "macos" : view.platform === "windows" ? "windows" : "linux";
 
   return (
-    <div ref={page} className="update-page" data-platform={platform} data-preview={!isTauri() || undefined}>
+    <main
+      ref={page}
+      className="update"
+      data-platform={view.platform}
+      data-preview={!isTauri() || undefined}
+    >
+      {/* Barre de titre : elle déplace la fenêtre. macOS y pose ses propres boutons */}
       <div className="update-bar" data-tauri-drag-region>
-        {platform !== "macos" && (
-          <button
-            type="button"
-            className="update-close"
-            aria-label={busy ? t("update.button.hide") : t("update.button.close")}
-            title={busy ? t("update.close.hideTitle") : t("update.button.close")}
+        {view.platform !== "macos" && (
+          <IconButton
+            icon="cross"
+            label={t(busy ? "update.close.hideTitle" : "update.button.close")}
             onClick={later}
-          >
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-              <path d="M1 1l8 8M9 1L1 9" />
-            </svg>
-          </button>
+          />
         )}
       </div>
       {prompt && <PromptView prompt={prompt} onLater={later} onAccept={accept} />}
-    </div>
+    </main>
   );
 }
 
@@ -159,29 +160,20 @@ function PromptView({
     case "available":
       return (
         <>
-          <Hero
-            title={t("update.available.title", { version: prompt.version })}
-            subtitle={
-              <span className="update-versions">
-                <span className="version-pill">{prompt.current}</span>
-                <svg className="version-arrow" width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
-                  <path d="M1 5h13M10 1l4 4-4 4" />
-                </svg>
-                <span className="version-pill" data-new>
-                  {prompt.version}
-                </span>
-              </span>
-            }
-          />
+          <Head title={t("update.available.title", { version: prompt.version })}>
+            <p className="update-versions">
+              {prompt.current}
+              <Icon name="arrow" size={14} weight={2} />
+              <strong>{prompt.version}</strong>
+            </p>
+          </Head>
           {prompt.notes && <Notes markdown={prompt.notes} />}
-          <p className="update-footnote">{t("update.available.footnote")}</p>
+          <p className="update-note">{t("update.available.footnote")}</p>
           <div className="update-actions">
-            <button type="button" className="update-button" onClick={onLater}>
-              {t("update.button.later")}
-            </button>
-            <button type="button" className="update-button" data-primary onClick={onAccept}>
+            <Button onClick={onLater}>{t("update.button.later")}</Button>
+            <Button variant="primary" onClick={onAccept}>
               {t("update.button.install")}
-            </button>
+            </Button>
           </div>
         </>
       );
@@ -189,100 +181,89 @@ function PromptView({
       const percent = prompt.progress === null ? null : Math.round(prompt.progress * 100);
       return (
         <>
-          <Hero badge="busy" title={t("update.downloading.title", { version: prompt.version })} />
-          <Progress value={prompt.progress} label={
-              percent === null
-                ? t("update.downloading.label")
-                : t("update.downloading.percent", { percent })
-            } />
-          <p className="update-footnote">{t("update.downloading.footnote")}</p>
+          <Head title={t("update.downloading.title", { version: prompt.version })}>
+            <Progress
+              value={prompt.progress}
+              label={
+                percent === null
+                  ? t("update.downloading.label")
+                  : t("update.downloading.percent", { percent })
+              }
+            />
+          </Head>
+          <p className="update-note">{t("update.downloading.footnote")}</p>
           <div className="update-actions">
-            <button type="button" className="update-button" onClick={onLater}>
-              {t("update.button.hide")}
-            </button>
+            <Button onClick={onLater}>{t("update.button.hide")}</Button>
           </div>
         </>
       );
     }
     case "installing":
       return (
-        <>
-          <Hero badge="busy" title={t("update.installing.title", { version: prompt.version })} />
+        <Head title={t("update.installing.title", { version: prompt.version })}>
           <Progress value={null} label={t("update.installing.label")} />
-          <div className="update-actions-spacer" />
-        </>
+        </Head>
       );
     case "upToDate":
       return (
         <>
-          <Hero
-            badge="ok"
-            title={t("update.uptodate.title")}
-            subtitle={t("update.uptodate.subtitle", { current: prompt.current })}
-          />
+          <Head badge="good" title={t("update.uptodate.title")}>
+            <p>{t("update.uptodate.subtitle", { current: prompt.current })}</p>
+          </Head>
           <div className="update-actions">
-            <button type="button" className="update-button" data-primary onClick={onLater}>
+            <Button variant="primary" onClick={onLater}>
               {t("update.button.ok")}
-            </button>
+            </Button>
           </div>
         </>
       );
     case "failed":
       return (
         <>
-          <Hero badge="error" title={t("update.failed.title")} />
-          <p className="update-message">{prompt.message}</p>
+          <Head badge="bad" title={t("update.failed.title")}>
+            <p className="update-message">{prompt.message}</p>
+          </Head>
           <div className="update-actions">
-            <button
-              type="button"
-              className="update-button"
+            <Button
               onClick={() => {
                 if (isTauri()) void openReleases();
               }}
             >
               {t("update.button.releases")}
-            </button>
-            <button type="button" className="update-button" data-primary onClick={onLater}>
+            </Button>
+            <Button variant="primary" onClick={onLater}>
               {t("update.button.close")}
-            </button>
+            </Button>
           </div>
         </>
       );
   }
 }
 
-/** Logo, titre et sous-titre ; la pastille dit où en est la mise à jour. */
-function Hero({
+/** Logo et titre, à la même place dans tous les états ; la pastille dit comment ça s'est passé. */
+function Head({
   badge,
   title,
-  subtitle,
+  children,
 }: {
-  badge?: "busy" | "ok" | "error";
+  badge?: "good" | "bad";
   title: string;
-  subtitle?: ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <header className="update-hero">
-      <div className="update-logo" data-badge={badge}>
-        <span className="update-logo-glow" aria-hidden="true" />
-        {badge === "busy" && <span className="update-logo-ring" aria-hidden="true" />}
-        <GemIcon size={68} />
-        {(badge === "ok" || badge === "error") && (
-          <span className="update-badge" data-kind={badge} aria-hidden="true">
-            {badge === "ok" ? (
-              <svg width="12" height="12" viewBox="0 0 12 12">
-                <path d="M2.5 6.3l2.3 2.3 4.7-5" />
-              </svg>
-            ) : (
-              <svg width="12" height="12" viewBox="0 0 12 12">
-                <path d="M6 2.6v4.2M6 9.2v.1" />
-              </svg>
-            )}
+    <header className="update-head">
+      <span className="update-logo">
+        <GemIcon size={56} />
+        {badge && (
+          <span className="update-badge" data-tone={badge}>
+            <Icon name={badge === "good" ? "check" : "alert"} size={14} weight={2.5} />
           </span>
         )}
+      </span>
+      <div>
+        <h1>{title}</h1>
+        {children}
       </div>
-      <h1 className="update-title">{title}</h1>
-      {subtitle && <p className="update-subtitle">{subtitle}</p>}
     </header>
   );
 }
@@ -292,7 +273,6 @@ function Progress({ value, label }: { value: number | null; label: string }) {
   return (
     <div className="update-progress">
       <div
-        className="update-progress-track"
         role="progressbar"
         aria-label={label}
         aria-valuemin={0}
@@ -300,12 +280,9 @@ function Progress({ value, label }: { value: number | null; label: string }) {
         aria-valuenow={value === null ? undefined : Math.round(value * 100)}
         data-indeterminate={value === null || undefined}
       >
-        <div
-          className="update-progress-fill"
-          style={value === null ? undefined : { width: `${Math.max(value, 0.02) * 100}%` }}
-        />
+        <span style={value === null ? undefined : { width: `${Math.max(value, 0.02) * 100}%` }} />
       </div>
-      <span className="update-progress-label">{label}</span>
+      <p>{label}</p>
     </div>
   );
 }
@@ -348,6 +325,8 @@ function Inlines({ inlines }: { inlines: readonly Inline[] }) {
   return inlines.map((inline, index) =>
     inline.strong ? (
       <strong key={index}>{inline.text}</strong>
+    ) : inline.em ? (
+      <em key={index}>{inline.text}</em>
     ) : inline.code ? (
       <code key={index}>{inline.text}</code>
     ) : (

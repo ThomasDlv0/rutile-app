@@ -43,6 +43,16 @@ describe("notes de version", () => {
     ]);
   });
 
+  it("reconnaît l'italique, mais pas un astérisque isolé", () => {
+    expect(parseInline("Une roue. *One wheel.*")).toEqual([
+      { text: "Une roue. " },
+      { text: "One wheel.", em: true },
+    ]);
+    expect(parseInline("2 * 3 * 4, *.png et *.jpg")).toEqual([
+      { text: "2 * 3 * 4, *.png et *.jpg" },
+    ]);
+  });
+
   it("n'interprète pas de HTML", () => {
     expect(parseInline("<img src=x onerror=alert(1)>")).toEqual([
       { text: "<img src=x onerror=alert(1)>" },

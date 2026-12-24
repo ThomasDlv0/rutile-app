@@ -1,91 +1,83 @@
 import { useState } from "react";
-import type { WheelBorder } from "../ipc";
+import type { Settings, WheelBorder } from "../ipc";
 import type { Mode, WheelItem } from "../wheel/formats";
-import { CENTER, isInsideHub } from "../wheel/geometry";
-import { type Point, usableSector } from "../wheel/selection";
+import { WINDOW_SIZE } from "../wheel/geometry";
+import { type Point, partText, usableSector } from "../wheel/selection";
 import { Wheel } from "../wheel/Wheel";
 
-/** Échelle de l'aperçu de la roue dans les réglages. */
-const PREVIEW_SCALE = 0.6;
+/** Taille de l'aperçu par rapport à la vraie roue. */
+const PREVIEW_SCALE = 0.68;
 
 const NOTHING_DISABLED = new Set<string>();
 
+/** Allure de la roue choisie dans les réglages. */
+export interface WheelLook {
+  accent: string | null;
+  border: WheelBorder;
+  /** Couleur du contour « color ». */
+  borderColor: string | null;
+  glass: boolean;
+}
+
+export const lookOf = (settings: Settings): WheelLook => ({
+  accent: settings.highlightColor,
+  border: settings.wheelBorder,
+  borderColor: settings.wheelBorderColor ?? settings.highlightColor,
+  glass: settings.wheelGlass,
+});
+
 /** Roue réduite, telle qu'elle s'affichera. Le survol y fonctionne comme sur la vraie ; un clic
- * sur une part, ou sur le centre, est rendu à l'onglet qui la montre. */
+ * sur une part est rendu à la page qui la montre. */
 export function WheelPreview({
   mode,
   title,
   items,
-  accent,
-  border,
-  borderColor = null,
-  glass,
-  selected = null,
-  scale = PREVIEW_SCALE,
-  partLabel,
-  hubLabel,
+  look,
+  lit = null,
+  namesOnly = false,
   onPart,
-  onHub,
 }: {
   mode: Mode;
   /** Nom d'une roue personnalisée, affiché au centre. */
   title?: string;
-  /** Parts déjà à leurs couleurs. */
   items: readonly WheelItem[];
-  accent: string | null;
-  border: WheelBorder;
-  /** Couleur du contour « color ». */
-  borderColor?: string | null;
-  glass: boolean;
-  /** Taille par rapport à la vraie roue. */
-  scale?: number;
-  /** Part gardée éclairée quand la souris est ailleurs. */
-  selected?: number | null;
-  /** Ce qu'annonce le centre au survol d'une part. */
-  partLabel: (item: WheelItem) => string;
-  /** Ce qu'annonce le centre quand on le survole ; sans `onHub`, il n'est pas cliquable. */
-  hubLabel?: string;
+  look: WheelLook;
+  /** Part gardée allumée quand la souris est ailleurs. */
+  lit?: number | null;
+  /** Le centre donne le nom de la part allumée, au lieu de ce qu'elle fera. */
+  namesOnly?: boolean;
   onPart: (index: number) => void;
-  onHub?: () => void;
 }) {
   const [pointer, setPointer] = useState<Point | null>(null);
-  const hoveredIndex = pointer && usableSector(...pointer, NOTHING_DISABLED, items);
-  const hovered = hoveredIndex === null ? null : items[hoveredIndex];
-  const overHub = pointer !== null && isInsideHub(...pointer);
+  const shown = (pointer && usableSector(...pointer, NOTHING_DISABLED, items)) ?? lit;
+  const item = shown === null ? undefined : items[shown];
+  const size = WINDOW_SIZE * PREVIEW_SCALE;
   return (
-    <div
-      className="wheel-preview"
-      style={{ width: CENTER * 2 * scale, height: CENTER * 2 * scale }}
-    >
-      <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}>
+    <div className="wheel-preview" style={{ width: size, height: size }}>
+      <div style={{ transform: `scale(${PREVIEW_SCALE})`, transformOrigin: "top left" }}>
         <Wheel
           phase="open"
           mode={mode}
-          // Le centre n'est un bouton que s'il mène quelque part
-          next={onHub ? mode : null}
+          next={null}
           title={title}
           items={items}
           disabled={NOTHING_DISABLED}
-          highlighted={hoveredIndex ?? (overHub ? null : selected)}
+          highlighted={shown}
           hub={
-            hovered
-              ? { label: partLabel(hovered), tone: "action" }
-              : overHub && onHub && hubLabel
-                ? { label: hubLabel, tone: "action" }
-                : null
+            item ? { ...(namesOnly ? { label: item.label } : partText(item)), tone: "action" } : null
           }
           work={null}
           dwelling={false}
           dwellMs={1000}
-          accent={accent}
-          border={border}
-          borderColor={borderColor}
-          glass={glass ? "css" : "off"}
-          scale={scale}
+          accent={look.accent}
+          border={look.border}
+          borderColor={look.borderColor}
+          glass={look.glass ? "css" : "off"}
+          scale={PREVIEW_SCALE}
           onPointer={setPointer}
           onSelect={onPart}
           onOutsideClick={() => {}}
-          onToggleMode={() => onHub?.()}
+          onToggleMode={() => {}}
         />
       </div>
     </div>

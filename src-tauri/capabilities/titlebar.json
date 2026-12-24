@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "titlebar",
+  "description": "Permissions des réglages et de la fenêtre de mise à jour : le haut de leur page déplace la fenêtre",
+  "windows": ["settings", "update"],
+  "permissions": ["core:default", "core:window:allow-start-dragging"]
+}

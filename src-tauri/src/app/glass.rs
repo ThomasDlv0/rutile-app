@@ -20,7 +20,7 @@ pub fn apply<R: Runtime>(app: &AppHandle<R>, enabled: bool) {
         use super::wheel::{WHEEL_LABEL, WHEEL_SIZE};
         use platform::glass::{self, Disc};
         /// Rayons de `src/wheel/geometry.ts` : le disque, puis le centre.
-        const RADII: [f64; 2] = [165.0, 48.0];
+        const RADII: [f64; 2] = [165.0, 54.0];
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || {
             let Some(window) = handle.get_webview_window(WHEEL_LABEL) else {
@@ -49,7 +49,7 @@ pub fn fade<R: Runtime>(app: &AppHandle<R>, visible: bool) {
     #[cfg(target_os = "macos")]
     {
         use super::wheel::WHEEL_LABEL;
-        /// Durées de `src/styles.css`.
+        /// Durées de `src/wheel/wheel.css`.
         const OPEN_SECONDS: f64 = 0.15;
         const CLOSE_SECONDS: f64 = 0.12;
         let handle = app.clone();

@@ -1,58 +1,94 @@
-/* Fenêtre d'accueil : l'allure de la fenêtre de mise à jour (couleurs, logo, boutons), sous la
-   barre de titre du système */
-.welcome-page {
+/* Fenêtre d'accueil : le logo, quatre gestes, deux boutons. */
+.welcome {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  padding-top: 8px;
+  gap: 28px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  overflow-y: auto;
 }
 
-/* Les boutons restent en bas, quelle que soit la longueur des textes de la langue */
-.welcome-page .update-actions {
-  margin-top: auto;
-  padding-top: 16px;
+/* Dans un navigateur : la place laissée à la page par la barre de titre de macOS */
+.welcome[data-preview] {
+  width: 440px;
+  height: 648px;
 }
 
-.welcome-steps {
+.welcome :where(h1, h2, p, ul) {
+  margin: 0;
+}
+
+.welcome header {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 18px 0 0;
-  padding: 4px 14px;
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  background: var(--card);
+  align-items: center;
+  text-align: center;
+}
+
+.welcome h1 {
+  margin-top: var(--space-4);
+  font-size: var(--size-title);
+  font-weight: var(--semibold);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.welcome header p {
+  max-width: 300px;
+  margin-top: 6px;
+  color: var(--text-muted);
+}
+
+.welcome ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0;
   list-style: none;
 }
 
-.welcome-steps li {
-  display: grid;
-  grid-template-columns: 76px 1fr;
+.welcome li {
+  display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  line-height: 1.35;
+  gap: 14px;
 }
 
-.welcome-steps li + li {
-  border-top: 1px solid var(--row-divider);
+.welcome li > div {
+  flex: 1;
+  min-width: 0;
 }
 
-.welcome-key {
-  justify-self: center;
-  padding: 3px 7px;
-  border-radius: 6px;
-  background: var(--control);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
+.welcome-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
-.welcome-glyph {
-  justify-self: center;
-  fill: none;
-  stroke: var(--hint);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.welcome h2 {
+  font-size: var(--size-body);
+  font-weight: var(--semibold);
+}
+
+.welcome li p {
+  color: var(--text-muted);
+}
+
+/* Les boutons restent en bas, quelle que soit la longueur des textes de la langue */
+.welcome footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4) var(--space-2);
+  margin-top: auto;
+}
+
+.welcome footer p {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: var(--size-small);
 }

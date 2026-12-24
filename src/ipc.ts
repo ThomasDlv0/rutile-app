@@ -150,7 +150,7 @@ export interface Settings {
   dwellMs: number;
   /** Couleur choisie par format (« png » → « #3b82f6 ») ; un format absent garde la sienne. */
   formatColors: Record<string, string>;
-  /** Couleur de la part survolée ; `null` pour le bleu d'origine. */
+  /** Couleur de la part survolée ; `null` pour le cuivre de Rutile. */
   highlightColor: string | null;
   wheelBorder: WheelBorder;
   /** Couleur du contour « color » ; `null` pour celle de la surbrillance. */
@@ -373,7 +373,7 @@ export const allowDockBadges = () => invoke<boolean>("allow_dock_badges");
 /** Lance l'app de la part `slot`, en lui faisant ouvrir les fichiers s'il y en a. */
 export const launchApp = (slot: number, paths: string[]) =>
   invoke("launch_app", { slot, paths });
-/** Ouvre les réglages, sur l'onglet `tab` s'il est donné. */
+/** Ouvre les réglages, sur la page `tab` si elle est donnée. */
 export const openSettings = (tab?: SettingsTab) => invoke("open_settings", { tab });
 
 /** Destination d'une part de la roue de partage. */

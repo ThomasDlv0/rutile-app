@@ -201,11 +201,22 @@ describe("roue personnalisée", () => {
     );
   });
 
-  it("dit qu'une part grisée n'est pas pour ces fichiers", () => {
+  it("nomme une part grisée, et dit qu'elle n'est pas pour ces fichiers", () => {
     const disabled = new Set(["custom-0-0"]);
-    expect(hubFor(onMail, disabled, [photo], false, "custom:mix", items, null)?.label).toBe(
-      "Pas pour ces fichiers",
-    );
+    expect(hubFor(onMail, disabled, [photo], false, "custom:mix", items, null)).toEqual({
+      label: "Mail",
+      tone: "muted",
+      hint: "Pas pour ces fichiers",
+    });
+  });
+
+  it("présente un groupe par son nom, puis par son contenu", () => {
+    const groups = [{ id: "files", label: "Fichiers", action: "ZIP, PDF, renommer…", group: true }];
+    expect(hubFor(onMail, new Set(), [], false, "actions", groups, null)).toEqual({
+      label: "Fichiers",
+      tone: "action",
+      hint: "ZIP, PDF, renommer…",
+    });
   });
 
   it("nomme la roue personnalisée où mène le centre", () => {
@@ -295,7 +306,7 @@ describe("appItems", () => {
   it("annonce le menu de partage du système", () => {
     const [item] = shareItems([{ kind: "system", name: "Partager…", icon: null }]);
     expect(item.action).toBe("Partager avec…");
-    expect(item.icon).toMatch(/^data:image\/svg\+xml,/);
+    expect(item.glyph).toBe("share");
   });
 });
 

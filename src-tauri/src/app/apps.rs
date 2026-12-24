@@ -357,7 +357,7 @@ pub async fn launch_app<R: Runtime>(
     }
 }
 
-/// Une part vide de la roue ouvre les réglages sur l'onglet où la remplir. Asynchrone : sous
+/// Une part vide de la roue ouvre les réglages sur la page où la remplir. Asynchrone : sous
 /// Windows, une fenêtre créée depuis une commande synchrone reste blanche et bloque l'app.
 #[tauri::command]
 pub async fn open_settings<R: Runtime>(app: AppHandle<R>, tab: Option<String>) {

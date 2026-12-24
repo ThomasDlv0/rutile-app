@@ -391,7 +391,7 @@ pub struct Settings {
     pub dwell_ms: u32,
     /// Couleur choisie par format (« png » → « #3b82f6 ») ; un format absent garde la sienne.
     pub format_colors: BTreeMap<String, String>,
-    /// Couleur de la part survolée ; absente, le bleu d'origine.
+    /// Couleur de la part survolée ; absente, le cuivre de Rutile.
     pub highlight_color: Option<String>,
     pub wheel_border: WheelBorder,
     /// Couleur du contour « color » ; absente, celle de la surbrillance.
@@ -969,8 +969,8 @@ pub fn open_permission_settings<R: Runtime>(
 #[derive(Default)]
 struct PendingTab(Mutex<Option<String>>);
 
-/// Ouvre la fenêtre de réglages, ou la ramène devant si elle l'est déjà, sur l'onglet `tab`
-/// s'il est donné.
+/// Ouvre la fenêtre de réglages, ou la ramène devant si elle l'est déjà, sur la page `tab`
+/// si elle est donnée.
 pub fn open_window<R: Runtime>(app: &AppHandle<R>, tab: Option<&str>) {
     if let Some(window) = app.get_webview_window(SETTINGS_LABEL) {
         if let Some(tab) = tab {
@@ -984,17 +984,21 @@ pub fn open_window<R: Runtime>(app: &AppHandle<R>, tab: Option<&str>) {
         app.manage(PendingTab::default());
     }
     *app.state::<PendingTab>().0.lock().unwrap() = tab.map(str::to_owned);
-    let built =
+    let builder =
         WebviewWindowBuilder::new(app, SETTINGS_LABEL, WebviewUrl::App("index.html".into()))
             .title(i18n::t("settings.windowTitle"))
-            .inner_size(480.0, 640.0)
-            .resizable(false)
+            .inner_size(880.0, 620.0)
+            .min_inner_size(860.0, 480.0)
             .maximizable(false)
             .minimizable(false)
             .center()
-            .focused(true)
-            .build();
-    match built {
+            .focused(true);
+    // macOS : la barre latérale monte jusqu'en haut, sous les boutons ronds de la fenêtre
+    #[cfg(target_os = "macos")]
+    let builder = builder
+        .title_bar_style(tauri::TitleBarStyle::Overlay)
+        .hidden_title(true);
+    match builder.build() {
         // Une app sans icône dans le Dock doit passer devant explicitement
         Ok(window) => {
             let _ = window.set_focus();

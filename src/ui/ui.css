@@ -1,0 +1,133 @@
+/* Ce que partagent les fenêtres : leur page, les boutons et les touches. */
+
+html.window body {
+  background: var(--page);
+  color: var(--text);
+}
+
+/* Aperçu dans un navigateur : l'accueil et la mise à jour à leur vraie taille, sur un bureau */
+html.window:has([data-preview]) body {
+  background: #8a8480;
+  overflow: auto;
+}
+
+[data-preview] {
+  margin: 40px auto;
+  border-radius: 12px;
+  background: var(--page);
+  box-shadow: var(--shadow-float);
+}
+
+/* Le focus du clavier se voit partout, de la même façon */
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.button,
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: none;
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-size: var(--size-body);
+  line-height: 1.2;
+  transition:
+    background var(--fast) ease-out,
+    color var(--fast) ease-out;
+}
+
+.button {
+  flex: none;
+  min-height: 28px;
+  padding: 5px var(--space-3);
+  background: var(--control);
+  font-weight: var(--medium);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--control-hover);
+}
+
+.button[data-large] {
+  min-height: 36px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 9px;
+}
+
+.button[data-variant="primary"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button[data-variant="primary"]:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.button[data-variant="danger"] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.button[data-variant="danger"]:hover:not(:disabled) {
+  background: var(--danger);
+  color: var(--page);
+}
+
+.button:active:not(:disabled),
+.icon-button:active:not(:disabled) {
+  opacity: 0.75;
+}
+
+.button:disabled,
+.icon-button:disabled {
+  opacity: 0.45;
+}
+
+.icon-button {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  color: var(--text-muted);
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--control-hover);
+  color: var(--text);
+}
+
+/* Touches de clavier */
+.keys {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--card-line),
+    0 1px 0 1px var(--card-line);
+  color: var(--text);
+  font: var(--medium) var(--size-small) / 1 var(--font);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .icon-button {
+    transition: none;
+  }
+}

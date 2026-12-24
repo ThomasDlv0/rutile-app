@@ -1,0 +1,135 @@
+/* Le système de design de Rutile : la seule source des couleurs, des tailles, des espacements et
+   des mouvements, pour toutes les fenêtres. Un composant n'écrit jamais une valeur en dur, il
+   prend un nom d'ici.
+
+   Une couleur porte le sens, une seule : le cuivre du logo (`--accent`). Tout le reste est
+   neutre. Les contrastes sont calculés : au moins 4,5:1 pour un texte, 3:1 pour un contour ou
+   un interrupteur. */
+:root {
+  color-scheme: light dark;
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Cantarell,
+    "Noto Sans", system-ui, sans-serif;
+
+  /* Texte : cinq tailles et trois graisses, pas une de plus */
+  --size-caption: 11px;
+  --size-small: 12px;
+  --size-body: 13px;
+  --size-heading: 15px;
+  --size-title: 22px;
+  --medium: 500;
+  --semibold: 600;
+
+  /* Espacements */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Rayons : un contrôle, une carte, un panneau */
+  --radius-control: 7px;
+  --radius-card: 12px;
+  --radius-panel: 18px;
+  --radius-round: 999px;
+
+  /* Mouvement */
+  --fast: 120ms;
+  --normal: 180ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Surfaces */
+  --page: #f7f6f5;
+  --sidebar: #efedeb;
+  --card: #ffffff;
+  --card-line: rgba(45, 34, 26, 0.12);
+  --row-line: rgba(45, 34, 26, 0.08);
+  --control: rgba(45, 34, 26, 0.07);
+  --control-hover: rgba(45, 34, 26, 0.12);
+  /* Interrupteur éteint, rail d'un curseur : le contour d'un contrôle se voit toujours */
+  --control-strong: #8f8882;
+  --stage: #e9e6e3;
+  /* Choix pris parmi plusieurs, feuille posée sur la fenêtre, contour d'une pastille */
+  --segment: #ffffff;
+  --sheet: #ffffff;
+  --swatch-line: rgba(0, 0, 0, 0.14);
+
+  /* Textes */
+  --text: #1d1a18;
+  --text-muted: #66605b;
+
+  /* Sens */
+  --accent: #c94d18;
+  --accent-hover: #b54312;
+  --on-accent: #ffffff;
+  --accent-text: #a83c0d;
+  --accent-soft: rgba(201, 77, 24, 0.1);
+  --danger: #b3261e;
+  --danger-soft: rgba(179, 38, 30, 0.09);
+  --success: #1e7a45;
+
+  --shadow-card: 0 1px 2px rgba(45, 34, 26, 0.05);
+  --shadow-float: 0 12px 32px rgba(45, 34, 26, 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1c1a19;
+    --sidebar: #151312;
+    --card: #272423;
+    --card-line: rgba(255, 255, 255, 0.08);
+    --row-line: rgba(255, 255, 255, 0.07);
+    --control: rgba(255, 255, 255, 0.1);
+    --control-hover: rgba(255, 255, 255, 0.16);
+    --control-strong: #827b75;
+    --stage: #47413d;
+    --segment: #57504b;
+    --sheet: #2b2826;
+    --swatch-line: rgba(255, 255, 255, 0.2);
+
+    --text: #f5f2f0;
+    --text-muted: #aaa39d;
+
+    --accent-text: #ff9468;
+    --accent-soft: rgba(255, 148, 104, 0.14);
+    --danger: #ff8178;
+    --danger-soft: rgba(255, 129, 120, 0.13);
+    --success: #5ccb8b;
+
+    --shadow-card: none;
+    --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  font-size: var(--size-body);
+  line-height: 1.4;
+}
+
+.icon {
+  display: block;
+  flex: none;
+  pointer-events: none;
+}

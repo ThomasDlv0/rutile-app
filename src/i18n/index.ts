@@ -48,7 +48,17 @@ const dictionaries: Record<string, Dictionary> = {};
 for (const [path, dictionary] of Object.entries(files)) {
   const [, language, file] = path.match(/locales\/([^/]+)\/([^/]+)\.json$/) ?? [];
   if (!language || file === "app") continue;
-  dictionaries[language] = { ...dictionaries[language], ...dictionary };
+  const entries = Object.entries(dictionary).map(([key, text]) => [
+    key,
+    language === "fr" ? unbreakable(text) : text,
+  ]);
+  dictionaries[language] = { ...dictionaries[language], ...Object.fromEntries(entries) };
+}
+
+/** En français, une ligne ne commence pas par « : » : l'espace qui précède un signe double, ou
+ * qui borde un guillemet, reste avec lui. */
+function unbreakable(text: string): string {
+  return text.replace(/ ([:;?!%»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 }
 
 /** Code d'une langue de Rutile d'après une étiquette de langue (« fr-FR », « zh-Hans »),

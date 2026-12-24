@@ -143,11 +143,16 @@ export function hubText(files: FileInfo[], mode: Mode): HubText | null {
   };
 }
 
-/** Texte du survol d'une part : convertir, ouvrir une app, ou en ajouter une. */
-function itemAction(item: WheelItem, dragging: boolean, mode: Mode): string {
-  if (dragging && item.dragAction) return item.dragAction;
-  if (mode === "apps" && !item.empty && dragging) return t("wheel.openWith", { name: item.label });
-  return item.action ?? t("wheel.convertTo", { format: item.label });
+/** Ce que le centre dit d'une part : ce qu'elle fera, ou le nom d'un groupe et son contenu. */
+export function partText(item: WheelItem): Pick<HubText, "label" | "hint"> {
+  if (item.group) return { label: item.label, hint: item.action };
+  return { label: item.action ?? t("wheel.convertTo", { format: item.label }), hint: item.hint };
+}
+
+/** Pendant un glisser, une app annonce qu'elle ouvrira le fichier. */
+function dragText(item: WheelItem, mode: Mode): string | undefined {
+  if (item.dragAction) return item.dragAction;
+  return mode === "apps" && !item.empty ? t("wheel.openWith", { name: item.label }) : undefined;
 }
 
 /** Le centre décrit ce que fera la roue à l'endroit pointé, sinon le fichier en cours.
@@ -170,9 +175,13 @@ export function hubFor(
     if (index !== null) {
       const item = items[index];
       if (!disabled.has(item.id)) {
-        return { label: itemAction(item, dragging, mode), tone: "action", hint: item.hint };
+        const text = partText(item);
+        const label = (dragging && dragText(item, mode)) || text.label;
+        return { ...text, label, tone: "action" };
       }
-      if (isTreeMode(mode)) return { label: t("wheel.hub.notForFiles"), tone: "muted" };
+      if (isTreeMode(mode)) {
+        return { label: item.label, tone: "muted", hint: t("wheel.hub.notForFiles") };
+      }
       const nothingConvertible = disabled.size === items.length;
       return {
         label: nothingConvertible
