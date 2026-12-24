@@ -1,74 +1,23 @@
+<!-- Icône de Rutile : une pierre taillée, dont les six facettes sont les six parts de la roue. Chaque
+     facette passe un peu sous la suivante, pour que le fond ne se voie pas entre elles.
+     `npx tauri icon app-icon.svg` refait les fichiers de src-tauri/icons (ses dossiers android et
+     ios ne servent pas), et GemIcon.tsx reprend ce dessin dans les fenêtres : les identifiants y
+     commencent tous par « c- ». -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="c-fond" x1="0.2" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#ffc85c"/>
-      <stop offset="0.5" stop-color="#ff8a3a"/>
-      <stop offset="1" stop-color="#e2452f"/>
+    <linearGradient id="c-fond" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#332c28"/>
+      <stop offset="1" stop-color="#150f0c"/>
     </linearGradient>
-    <radialGradient id="c-reflet" cx="340" cy="130" r="620" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff" stop-opacity="0.32"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="c-blanc" x1="0" y1="180" x2="0" y2="840" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#ffe9dc"/>
-    </linearGradient>
-    <radialGradient id="c-creux" cx="512" cy="512" r="332" gradientUnits="userSpaceOnUse">
-      <stop offset="0.5" stop-color="#e2603a" stop-opacity="0.22"/>
-      <stop offset="0.7" stop-color="#e2603a" stop-opacity="0"/>
-      <stop offset="1" stop-color="#e2603a" stop-opacity="0.12"/>
-    </radialGradient>
-    <linearGradient id="c-allume" x1="560" y1="190" x2="830" y2="560" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ff7a5c"/>
-      <stop offset="1" stop-color="#c8261d"/>
-    </linearGradient>
-    <linearGradient id="c-moyeu" x1="0" y1="370" x2="0" y2="660" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#ffe6d6"/>
-    </linearGradient>
-    <linearGradient id="c-table" x1="0.15" y1="0" x2="0.85" y2="1">
-      <stop offset="0" stop-color="#ffb79c"/>
-      <stop offset="1" stop-color="#d4412a"/>
-    </linearGradient>
-    <filter id="c-ombre" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="16"/>
-    </filter>
-    <clipPath id="c-carre"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
-    <mask id="c-forme" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-      <g fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round">
-    <path d="M362.16,222.47 A326,326 0 0 1 661.84,222.47 L586.69,352.63 A176,176 0 0 0 437.31,352.63 Z"/>
-    <path d="M687.82,237.47 A326,326 0 0 1 837.65,497.00 L687.36,497.00 A176,176 0 0 0 612.67,367.63 Z"/>
-    <path d="M837.65,527.00 A326,326 0 0 1 687.82,786.53 L612.67,656.37 A176,176 0 0 0 687.36,527.00 Z"/>
-    <path d="M661.84,801.53 A326,326 0 0 1 362.16,801.53 L437.31,671.37 A176,176 0 0 0 586.69,671.37 Z"/>
-    <path d="M336.18,786.53 A326,326 0 0 1 186.35,527.00 L336.64,527.00 A176,176 0 0 0 411.33,656.37 Z"/>
-    <path d="M186.35,497.00 A326,326 0 0 1 336.18,237.47 L411.33,367.63 A176,176 0 0 0 336.64,497.00 Z"/>
-      </g>
-    </mask>
+    <clipPath id="c-tuile"><path d="M383.4,100 L640.6,100 C722.2,100 763,100 799.8,112.1 L806.9,113.9 C854.9,131.3 892.7,169.1 910.1,217.1 C924,261 924,301.8 924,383.4 L924,640.6 C924,722.2 924,763 911.9,799.8 L910.1,806.9 C892.7,854.9 854.9,892.7 806.9,910.1 C763,924 722.2,924 640.6,924 L383.4,924 C301.8,924 261,924 224.2,911.9 L217.1,910.1 C169.1,892.7 131.3,854.9 113.9,806.9 C100,763 100,722.2 100,640.6 L100,383.4 C100,301.8 100,261 112.1,224.2 L113.9,217.1 C131.3,169.1 169.1,131.3 217.1,113.9 C261,100 301.8,100 383.4,100 Z"/></clipPath>
   </defs>
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#c-fond)"/>
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#c-reflet)"/>
-  <g clip-path="url(#c-carre)">
-    <g fill="#8a1d06" stroke="#8a1d06" stroke-width="14" stroke-linejoin="round" opacity="0.38" filter="url(#c-ombre)" transform="translate(0 22)">
-    <path d="M362.16,222.47 A326,326 0 0 1 661.84,222.47 L586.69,352.63 A176,176 0 0 0 437.31,352.63 Z"/>
-    <path d="M687.82,237.47 A326,326 0 0 1 837.65,497.00 L687.36,497.00 A176,176 0 0 0 612.67,367.63 Z"/>
-    <path d="M837.65,527.00 A326,326 0 0 1 687.82,786.53 L612.67,656.37 A176,176 0 0 0 687.36,527.00 Z"/>
-    <path d="M661.84,801.53 A326,326 0 0 1 362.16,801.53 L437.31,671.37 A176,176 0 0 0 586.69,671.37 Z"/>
-    <path d="M336.18,786.53 A326,326 0 0 1 186.35,527.00 L336.64,527.00 A176,176 0 0 0 411.33,656.37 Z"/>
-    <path d="M186.35,497.00 A326,326 0 0 1 336.18,237.47 L411.33,367.63 A176,176 0 0 0 336.64,497.00 Z"/>
-    </g>
-  </g>
-  <g fill="url(#c-blanc)" stroke="url(#c-blanc)" stroke-width="14" stroke-linejoin="round">
-    <path d="M362.16,222.47 A326,326 0 0 1 661.84,222.47 L586.69,352.63 A176,176 0 0 0 437.31,352.63 Z"/>
-    <path d="M687.82,237.47 A326,326 0 0 1 837.65,497.00 L687.36,497.00 A176,176 0 0 0 612.67,367.63 Z"/>
-    <path d="M837.65,527.00 A326,326 0 0 1 687.82,786.53 L612.67,656.37 A176,176 0 0 0 687.36,527.00 Z"/>
-    <path d="M661.84,801.53 A326,326 0 0 1 362.16,801.53 L437.31,671.37 A176,176 0 0 0 586.69,671.37 Z"/>
-    <path d="M336.18,786.53 A326,326 0 0 1 186.35,527.00 L336.64,527.00 A176,176 0 0 0 411.33,656.37 Z"/>
-    <path d="M186.35,497.00 A326,326 0 0 1 336.18,237.47 L411.33,367.63 A176,176 0 0 0 336.64,497.00 Z"/>
-  </g>
-  <rect x="100" y="100" width="824" height="824" fill="url(#c-creux)" mask="url(#c-forme)"/>
-  <path d="M687.82,237.47 A326,326 0 0 1 837.65,497.00 L687.36,497.00 A176,176 0 0 0 612.67,367.63 Z" fill="url(#c-allume)" stroke="url(#c-allume)" stroke-width="14" stroke-linejoin="round"/>
-  <circle cx="512" cy="534" r="132" fill="#8a1d06" opacity="0.38" filter="url(#c-ombre)"/>
-  <circle cx="512" cy="512" r="136" fill="url(#c-moyeu)"/>
-  <g stroke="#2a0602" stroke-opacity="0.3" stroke-width="2" stroke-linejoin="round"><polygon points="512.00,412.00 598.60,462.00 560.50,484.00 512.00,456.00" fill="#af5d48"/><polygon points="598.60,462.00 598.60,562.00 560.50,540.00 560.50,484.00" fill="#671c10"/><polygon points="598.60,562.00 512.00,612.00 512.00,568.00 560.50,540.00" fill="#5f1509"/><polygon points="512.00,612.00 425.40,562.00 463.50,540.00 512.00,568.00" fill="#984836"/><polygon points="425.40,562.00 425.40,462.00 463.50,484.00 463.50,540.00" fill="#eb9377"/><polygon points="425.40,462.00 512.00,412.00 512.00,456.00 463.50,484.00" fill="#f89e81"/><polygon points="512.00,456.00 560.50,484.00 560.50,540.00 512.00,568.00 463.50,540.00 463.50,484.00" fill="url(#c-table)"/></g>
-  <path d="M490,462 Q493.2,478.8 510,482 Q493.2,485.2 490,502 Q486.8,485.2 470,482 Q486.8,478.8 490,462 Z" fill="#fff" opacity="0.9"/>
+  <path d="M383.4,100 L640.6,100 C722.2,100 763,100 799.8,112.1 L806.9,113.9 C854.9,131.3 892.7,169.1 910.1,217.1 C924,261 924,301.8 924,383.4 L924,640.6 C924,722.2 924,763 911.9,799.8 L910.1,806.9 C892.7,854.9 854.9,892.7 806.9,910.1 C763,924 722.2,924 640.6,924 L383.4,924 C301.8,924 261,924 224.2,911.9 L217.1,910.1 C169.1,892.7 131.3,854.9 113.9,806.9 C100,763 100,722.2 100,640.6 L100,383.4 C100,301.8 100,261 112.1,224.2 L113.9,217.1 C131.3,169.1 169.1,131.3 217.1,113.9 C261,100 301.8,100 383.4,100 Z" fill="url(#c-fond)"/>
+  <path d="M383.4,100 L640.6,100 C722.2,100 763,100 799.8,112.1 L806.9,113.9 C854.9,131.3 892.7,169.1 910.1,217.1 C924,261 924,301.8 924,383.4 L924,640.6 C924,722.2 924,763 911.9,799.8 L910.1,806.9 C892.7,854.9 854.9,892.7 806.9,910.1 C763,924 722.2,924 640.6,924 L383.4,924 C301.8,924 261,924 224.2,911.9 L217.1,910.1 C169.1,892.7 131.3,854.9 113.9,806.9 C100,763 100,722.2 100,640.6 L100,383.4 C100,301.8 100,261 112.1,224.2 L113.9,217.1 C131.3,169.1 169.1,131.3 217.1,113.9 C261,100 301.8,100 383.4,100 Z" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="8" clip-path="url(#c-tuile)"/>
+  <path d="M512,512 L424,359.6 L504.9,198 A34,34 0 0 1 529,201.8 L772.1,342.2 A34,34 0 0 1 787.5,361.1 L688,512 Z" fill="#ffc9a3"/>
+  <path d="M512,512 L784.6,354.6 A34,34 0 0 1 789.1,371.6 L789.1,652.4 A34,34 0 0 1 780.4,675.1 L600,664.4 Z" fill="#ed622a"/>
+  <path d="M512,512 L784.6,669.4 A34,34 0 0 1 772.1,681.8 L529,822.2 A34,34 0 0 1 504.9,826 L424,664.4 Z" fill="#ad3713"/>
+  <path d="M512,512 L512,826.7 A34,34 0 0 1 495,822.2 L251.9,681.8 A34,34 0 0 1 236.5,662.9 L336,512 Z" fill="#7d2512"/>
+  <path d="M512,512 L239.4,669.4 A34,34 0 0 1 234.9,652.4 L234.9,371.6 A34,34 0 0 1 243.6,348.9 L424,359.6 Z" fill="#cc4511"/>
+  <path d="M512,512 L239.4,354.6 A34,34 0 0 1 251.9,342.2 L495,201.8 A34,34 0 0 1 512,197.3 Z" fill="#ff9d64"/>
+  <path d="M504,348.6 A16,16 0 0 1 520,348.6 L649.5,423.4 A16,16 0 0 1 657.5,437.2 L657.5,586.8 A16,16 0 0 1 649.5,600.6 L520,675.4 A16,16 0 0 1 504,675.4 L374.5,600.6 A16,16 0 0 1 366.5,586.8 L366.5,437.2 A16,16 0 0 1 374.5,423.4Z" fill="#f6712f"/>
 </svg>

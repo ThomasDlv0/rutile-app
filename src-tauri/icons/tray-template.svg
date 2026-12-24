@@ -1,10 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" width="22" height="22">
-  <!-- Image « modèle » de la barre des menus macOS : seule l'opacité compte. La roue de six parts
-       et la gemme de rutile au centre, comme l'icône de l'app -->
-  <g fill="none" stroke="#000" stroke-linecap="round">
-    <circle cx="11" cy="11" r="9.2" stroke-width="1.6"/>
-    <circle cx="11" cy="11" r="5.4" stroke-width="1.1"/>
-    <path d="M13.700,6.323L15.600,3.033M16.400,11.000L20.200,11.000M13.700,15.677L15.600,18.967M8.300,15.677L6.400,18.967M5.600,11.000L1.800,11.000M8.300,6.323L6.400,3.033" stroke-width="1.1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="18" height="18">
+  <!-- Image « modèle » de la barre des menus macOS : seule l'opacité compte. La pierre de l'icône de
+       l'app, au trait, sur les 18 points où tray-icon l'affiche : à 36 pixels, ses traits tombent
+       juste. `npx tauri icon tray-template.svg -p 36` en refait le PNG (36x36.png, à renommer) -->
+  <g fill="none" stroke="#000" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M9,1.206 L15.75,5.103 L15.75,12.897 L9,16.794 L2.25,12.897 L2.25,5.103 Z" stroke-width="1.5"/>
+    <path d="M9,4.959 L12.5,6.979 L12.5,11.021 L9,13.041 L5.5,11.021 L5.5,6.979 Z M9,4.959 L9,1.206 M12.5,6.979 L15.75,5.103 M12.5,11.021 L15.75,12.897 M9,13.041 L9,16.794 M5.5,11.021 L2.25,12.897 M5.5,6.979 L2.25,5.103" stroke-width="1"/>
   </g>
-  <polygon points="11.000,7.800 13.771,9.400 13.771,12.600 11.000,14.200 8.229,12.600 8.229,9.400" fill="#000" stroke="#000" stroke-width="0.5" stroke-linejoin="round"/>
 </svg>
