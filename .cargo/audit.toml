@@ -4,10 +4,14 @@
 # le convertisseur utilise). La 4.6 ne reste que par tauri-plugin-updater, dont toutes les
 # versions 2.x demandent zip ^4, et seulement sous Windows, pour une mise à jour livrée en .zip
 # après vérification de sa signature : Rutile publie des installateurs (.exe, .msi), jamais de
-# .zip. À retirer dès que tauri-plugin-updater 3 sera publié en version stable.
+# .zip. Deux failles touchent en plus du code dont ce plugin ne se sert pas : le déchiffrement
+# AES (0545), qu'il ne compile pas, et ZipStreamReader (0548), qu'il n'appelle pas. À retirer dès
+# que tauri-plugin-updater 3 sera publié en version stable.
 ignore = [
     "RUSTSEC-2026-0367",
     "RUSTSEC-2026-0368",
     "RUSTSEC-2026-0369",
     "RUSTSEC-2026-0429",
+    "RUSTSEC-2026-0545",
+    "RUSTSEC-2026-0548",
 ]
