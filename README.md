@@ -424,7 +424,7 @@ Rutile limite ce qu'un fichier peut lui faire faire :
 - **SVG** : une image désignée par un chemin ou une adresse (`<image href="…">`) n'est jamais
   lue. Seules les images intégrées au fichier sont rendues : un SVG ne peut pas glisser une
   autre de vos images dans le résultat.
-- **Vidéos** : le FFmpeg embarqué (9.0.2, à jour des failles connues de la 6.1) ne lit que des
+- **Vidéos** : le FFmpeg embarqué (9.1, à jour des failles connues de la 6.1) ne lit que des
   fichiers locaux, et seulement les conteneurs vidéo que la roue accepte (MP4, MOV, MKV, WebM,
   AVI, WMV, FLV, MPEG-TS, MPEG, Ogg, GIF). Un fichier d'un autre format déguisé en vidéo est
   refusé.
@@ -672,7 +672,7 @@ TypeScript. Les conversions reposent sur des bibliothèques open source :
   [`avif-decode`](https://github.com/kornelski/avif-decode) (rav1d) pour le lire ;
 - [`vtracer`](https://github.com/visioncortex/vtracer) pour vectoriser en SVG,
   [`resvg`](https://github.com/linebender/resvg) pour lire le SVG ;
-- [FFmpeg](https://ffmpeg.org) 9.0.2 pour la vidéo, limité aux fichiers locaux et aux
+- [FFmpeg](https://ffmpeg.org) 9.1 pour la vidéo, limité aux fichiers locaux et aux
   conteneurs vidéo que la roue accepte ;
 - [`lopdf`](https://github.com/J-F-Liu/lopdf) pour les PDF,
   [`zip`](https://github.com/zip-rs/zip2) pour les archives ;

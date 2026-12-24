@@ -5,32 +5,32 @@
 #   scripts/fetch-ffmpeg.sh                         # cible de la machine
 #   scripts/fetch-ffmpeg.sh universal-apple-darwin  # macOS Apple Silicon + Intel (lipo)
 #
-# FFmpeg 9.0.2 (licence GPL v3), en builds statiques : macOS et Linux par Martin Riedl
+# FFmpeg 9.1 (licence GPL v3), en builds statiques : macOS et Linux par Martin Riedl
 # (ffmpeg.martin-riedl.de), Windows par Gyan Doshi (gyan.dev, publiés sur
 # github.com/GyanD/codexffmpeg). L'empreinte SHA-256 de chaque archive est vérifiée avant usage.
 set -euo pipefail
 
-VERSION="9.0.2"
+VERSION="9.1"
 
 # Adresse de l'archive, son empreinte, et le chemin de l'exécutable dans l'archive
 source_of() {
   local riedl="https://ffmpeg.martin-riedl.de/download"
   case "$1" in
     darwin-arm64)
-      echo "$riedl/macos/arm64/1789931890_$VERSION/ffmpeg.zip" \
-        "c8ed4c4e6978a03c485edbfe4e0a5dc2380f8a30bba5150531b31b094492d924" ffmpeg
+      echo "$riedl/macos/arm64/1795207104_$VERSION/ffmpeg.zip" \
+        "1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1" ffmpeg
       ;;
     darwin-x64)
-      echo "$riedl/macos/amd64/1789931006_$VERSION/ffmpeg.zip" \
-        "7c6b4125b191cbf773832dc51f424cf2b6bb7da43007d1e066f95909e47cacd4" ffmpeg
+      echo "$riedl/macos/amd64/1795212433_$VERSION/ffmpeg.zip" \
+        "35b3d82cccc2c1d644d49d15f5e57eb913a08ef68f798042c90eecec62c51f1e" ffmpeg
       ;;
     linux-x64)
-      echo "$riedl/linux/amd64/1789931100_$VERSION/ffmpeg.zip" \
-        "fa8ecf4abbd290d98f7d188b8649cc6b391ae209a98452be955a15aab1909d7f" ffmpeg
+      echo "$riedl/linux/amd64/1795205506_$VERSION/ffmpeg.zip" \
+        "707d4fa675932cc310e39e1506ac9224049786119689e345fed1c453a8a0896e" ffmpeg
       ;;
     win32-x64)
       echo "https://github.com/GyanD/codexffmpeg/releases/download/$VERSION/ffmpeg-$VERSION-essentials_build.zip" \
-        "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba" \
+        "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd" \
         "ffmpeg-$VERSION-essentials_build/bin/ffmpeg.exe"
       ;;
     *) return 1 ;;
